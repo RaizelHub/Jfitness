@@ -1,0 +1,51 @@
+# Requirements
+
+JFitness Gym needs a shared record of memberships, visits, bookings, attendance and confirmed revenue. The system should make those records auditable and give members convenient access to their own account and services from a phone.
+
+## Roles and functional scope
+
+| Role       | Responsibilities and capabilities                                                                                                                                                                                                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gym Admin  | Manage members, plans, rates and promotions. Verify payments and activate or renew memberships. Scan membership QR codes and monitor visits. Manage coaches, class and personal training schedules, attendance and prepaid sessions. Reconcile daily sales, manage equipment and tutorials, handle maintenance and publish announcements and notifications.   |
+| Gym Member | Register and verify contact information. Manage a profile, buy or renew memberships, submit payment evidence and view a digital membership card. Book classes or personal training, review session balances, attendance and receipts, browse exercise guides, use Scan to Learn and the Gym Visit Planner, report equipment issues and receive notifications. |
+
+## Business rules
+
+### Membership and payments
+
+Gym Admin manually verifies receipt of the funds. A pending payment cannot activate a membership. Confirmation activates or renews the relevant membership as applicable. Retrying or concurrently submitting confirmation yields one receipt, one applicable renewal or activation, and one sale. Financial writes must use database transactions, uniqueness and other applicable database constraints. Use fixed-precision currency and keep payment evidence private.
+
+### QR check-in
+
+Each member has a unique personal QR identifier. An admin scans it using a compatible webcam or QR scanner. Laravel checks current eligibility, and authorized entry creates a gym visit. A locally displayed membership QR card still requires an online server decision for entry. Equipment QR identifiers and routes are separate. Hardware gate automation and Arduino, ESP32, Raspberry Pi and RFID integration are outside scope.
+
+### Booking and sessions
+
+Visits, bookings and attended sessions are separate records. Booking reserves a slot without deducting a prepaid session. Confirmed eligible attendance deducts exactly one session, including when requests repeat. Reserve slots atomically so concurrent bookings cannot exceed capacity.
+
+### Sales reporting
+
+Calculate reports from confirmed payments. Count each payment once, reconcile totals with receipts, and include subtotals by service and payment method.
+
+### Equipment, tutorials and maintenance
+
+Give each equipment item a stable QR link that survives tutorial edits. Tutorials cover Beginner, Intermediate and Advanced levels and require review by authorized coaches. Members can report equipment issues. Admins track repairs and approve return to service.
+
+### Gym Visit Planner
+
+Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy only when there is enough data and apply client-approved thresholds. Show an insufficient-data state whenever there is too little history. Describe results as historical visit patterns.
+
+## Non-functional requirements and limits
+
+- Use a single-site Laravel application and shared database for both interfaces. Keep server-side validation and authorization authoritative.
+- Provide accessible responsive controls, keyboard navigation and clear loading, empty, error and success states. Support compatible mobile browser installation on the same application.
+- Plan limited offline display for the member QR card. Exclude receipts and payment evidence from offline caches. Test camera access and any service worker in a secure context.
+- Use synthetic records in development, private storage for evidence and verified backups for recovery. Test against the target MySQL version before deployment.
+- Phase 01 covers project and architecture setup. Role assignment, dashboards and gym workflows follow the roadmap.
+
+## Client decisions pending
+
+- Renewal and expiration timing, discounts, refund policy, and supported payment methods and verification evidence.
+- Cancellation windows, no-show handling and prepaid session eligibility.
+- Sales cutoff in Manila time, late confirmation and adjustments to closed periods.
+- Planner sample size, lookback period and thresholds for Quiet, Moderate and Busy.
