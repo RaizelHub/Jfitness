@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import {
     CalendarClock,
     CalendarDays,
@@ -8,6 +8,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import UnavailableSummary from '@/components/unavailable-summary';
+import { index as payments } from '@/routes/admin/payments';
 
 const summaries = [
     {
@@ -21,13 +22,8 @@ const summaries = [
         icon: DoorOpen,
     },
     {
-        title: 'Pending payments',
-        detail: 'Requires submitted payment records.',
-        icon: Wallet,
-    },
-    {
         title: "Today's sales",
-        detail: 'Requires confirmed payment records.',
+        detail: 'Daily reconciliation is planned for Phase 07.',
         icon: ReceiptText,
     },
     {
@@ -40,9 +36,11 @@ const summaries = [
 export default function AdminHome({
     businessDate,
     activeMemberships,
+    pendingPayments,
 }: {
     businessDate: string;
     activeMemberships: number;
+    pendingPayments: number;
 }) {
     return (
         <>
@@ -75,6 +73,23 @@ export default function AdminHome({
                         </dt>
                         <dd className="mt-4 text-2xl font-semibold tabular-nums">
                             {activeMemberships}
+                        </dd>
+                    </div>
+                    <div className="bg-card p-5 sm:p-6">
+                        <dt className="flex items-center gap-3 text-sm font-semibold">
+                            <Wallet
+                                aria-hidden
+                                className="size-4 text-muted-foreground"
+                            />
+                            <Link
+                                href={payments()}
+                                className="underline-offset-4 hover:underline"
+                            >
+                                Pending payments
+                            </Link>
+                        </dt>
+                        <dd className="mt-4 text-2xl font-semibold tabular-nums">
+                            {pendingPayments}
                         </dd>
                     </div>
                     {summaries.map((summary) => (

@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 04 · 2026-12-12
+
+- Added configurable payment channels, private evidence, transaction search, cash recording and auditable manual review.
+- Added policy-gated, transactional membership and day-pass fulfillment, idempotent confirmation and printable internal receipts.
+- Kept live confirmation disabled until the gym’s fulfillment decisions are configured.
+- Verified all eleven migrations on `jfitness`, 85 Pest tests, the browser workflow and simultaneous initial and renewal confirmations in MariaDB.
+
 ## Phase 03 · 2026-12-12
 
 - Added account-linked member records, an auditable directory and archival, and read-only membership history.

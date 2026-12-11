@@ -68,6 +68,32 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@media print {
+    body:has([data-print-receipt]) {
+        background: white;
+        color: black;
+    }
+
+    body:has([data-print-receipt]) * {
+        visibility: hidden;
+    }
+
+    [data-print-receipt],
+    [data-print-receipt] * {
+        visibility: visible !important;
+        color: black !important;
+    }
+
+    [data-print-receipt] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        border: 0;
+        background: white;
+    }
+}
+
 :root {
     --background: #f7f8f4;
     --foreground: #192019;

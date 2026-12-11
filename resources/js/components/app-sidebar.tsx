@@ -3,10 +3,13 @@ import {
     BadgePercent,
     ClipboardCheck,
     CreditCard,
+    Landmark,
     LayoutDashboard,
+    ReceiptText,
     Tags,
     UserRound,
     UsersRound,
+    Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -25,8 +28,11 @@ import { dashboard, profile } from '@/routes/admin';
 import { index as eligibility } from '@/routes/admin/eligibility';
 import { index as members } from '@/routes/admin/members';
 import { index as offerings } from '@/routes/admin/offerings';
+import { index as methods } from '@/routes/admin/payment-methods';
+import { index as payments } from '@/routes/admin/payments';
 import { index as promotions } from '@/routes/admin/promotions';
 import { index as rates } from '@/routes/admin/rates';
+import { index as receipts } from '@/routes/admin/receipts';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -80,6 +86,22 @@ export function AppSidebar() {
                             title: 'Promotions',
                             href: promotions(),
                             icon: BadgePercent,
+                        },
+                    ]}
+                />
+                <NavMain
+                    label="Finance"
+                    items={[
+                        { title: 'Payments', href: payments(), icon: Wallet },
+                        {
+                            title: 'Receipts',
+                            href: receipts(),
+                            icon: ReceiptText,
+                        },
+                        {
+                            title: 'Payment methods',
+                            href: methods(),
+                            icon: Landmark,
                         },
                     ]}
                 />

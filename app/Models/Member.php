@@ -39,6 +39,12 @@ class Member extends Model
     /** @return HasMany<MembershipTerm, $this> */
     public function terms(): HasMany
     {
+        return $this->entitlements()->where('service_type', 'membership');
+    }
+
+    /** @return HasMany<MembershipTerm, $this> */
+    public function entitlements(): HasMany
+    {
         return $this->hasMany(MembershipTerm::class);
     }
 

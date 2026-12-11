@@ -20,6 +20,7 @@ import {
 } from '@/lib/membership';
 import { cn } from '@/lib/utils';
 import { eligibility, index, offering } from '@/routes/member/membership';
+import { create as paymentOptions } from '@/routes/member/payments';
 import type {
     Category,
     Eligibility,
@@ -47,6 +48,7 @@ type MembershipView = {
           tab: 'overview';
           membershipStatus: MembershipStatus;
           currentTerm: MembershipTerm | null;
+          activePasses: MembershipTerm[];
           purchases: PageResults<PendingPurchase>;
       }
     | { tab: 'plans' | 'passes'; offerings: PageResults<Offering> }
@@ -107,6 +109,7 @@ export default function Membership(props: MembershipView) {
 function Overview({
     membershipStatus,
     currentTerm,
+    activePasses,
     purchases,
 }: Extract<MembershipView, { tab: 'overview' }>) {
     return (
@@ -147,6 +150,23 @@ function Overview({
                     </Link>
                 </Button>
             </section>
+            {activePasses.length > 0 && (
+                <CatalogPanel title="Active day passes">
+                    <ul className="divide-y">
+                        {activePasses.map((pass) => (
+                            <li key={pass.id} className="py-3">
+                                <p className="font-semibold break-words">
+                                    {pass.snapshot.offering?.name ?? 'Day pass'}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    Valid until {timeLabel(pass.expires_at)}{' '}
+                                    Manila time
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                </CatalogPanel>
+            )}
             <CatalogPanel title="Purchase requests">
                 {purchases.data.length ? (
                     <ul className="divide-y">
@@ -173,7 +193,30 @@ function Overview({
                                     <span className="font-semibold tabular-nums">
                                         {pesos(purchase.total_cents)}
                                     </span>
-                                    <CatalogBadge>Pending payment</CatalogBadge>
+                                    {purchase.status === 'paid' ? (
+                                        <CatalogBadge positive>
+                                            Paid
+                                        </CatalogBadge>
+                                    ) : (
+                                        <>
+                                            <CatalogBadge>
+                                                Pending payment
+                                            </CatalogBadge>
+                                            <Button
+                                                asChild
+                                                variant="outline"
+                                                className="h-11"
+                                            >
+                                                <Link
+                                                    href={paymentOptions(
+                                                        purchase.id,
+                                                    )}
+                                                >
+                                                    Payment options
+                                                </Link>
+                                            </Button>
+                                        </>
+                                    )}
                                 </div>
                             </li>
                         ))}

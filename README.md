@@ -2,7 +2,7 @@
 
 JFitness is a gym management and monitoring system for JFitness Gym in Malaybalay City, Bukidnon. It will support membership management, session tracking and daily sales reporting through a shared Laravel application with a mobile-first member portal and a desktop-oriented admin area.
 
-Phase 03 adds searchable member records, offerings, rate eligibility, promotions and pending purchase requests to the role-based portals.
+Phase 04 adds manual payment review, front-desk cash, transactional entitlement fulfillment and printable internal receipts to the member and admin portals.
 
 ## Technology and prerequisites
 
@@ -72,6 +72,14 @@ Set `APP_NAME` and `APP_BRAND_MARK` to configure the interface name and initials
 ## Membership catalog
 
 In the admin sidebar, use **Plans and day passes** to set offerings, **Rate categories** to define eligibility and **Promotions** to attach limited-time prices. Staff review requests under **Eligibility reviews**. For a demo, label examples as synthetic and use fictional terms. A verified member can browse the **Membership** area and submit a purchase or eligible renewal request. The quoted price and offering details are recorded when the request is submitted.
+
+## Payments and fulfillment
+
+Use **Payment methods** to configure gym-approved channels, then check **Payments** for pending transactions or use **Record front-desk cash**. Members open **Payments** to select a request, read the method instructions, and submit supporting information. Evidence accepts JPEG, PNG or WebP images up to 5 MiB and 6000 × 6000 pixels. It stays on the private evidence disk.
+
+Confirmation is disabled by default. Enable `JFITNESS_FULFILLMENT_MODE=approved` only after JFitness confirms that the supported rules match its policy. Set `JFITNESS_FULFILLMENT_APPROVAL_REFERENCE` to the documented decision and supply the approved `JFITNESS_BUSINESS_CUTOFF` in Manila `HH:MM`. The supported rules are `start_on_confirmation` for initial purchases and day passes, `extend_from_plan_expiry` for early renewals, `restart_on_confirmation` for expired renewals and `clamp_to_last_day` for month end. The environment variable names are in `.env.example`. Other policies need an implementation change before live confirmation can be enabled.
+
+Synthetic fulfillment is restricted to `APP_ENV=testing` on an in-memory SQLite database or explicitly named disposable payment-test databases. Run the concurrent confirmation checks with `php tests/Integration/payment-concurrency.php` after migrating a fresh `jfitness_payment_test_<12 hex>` MariaDB or MySQL schema and setting `JFITNESS_FULFILLMENT_MODE=synthetic` and a fictional `JFITNESS_BUSINESS_CUTOFF`. The harness refuses to run against `jfitness`.
 
 ## Run and verify
 

@@ -41,8 +41,7 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Provide accessible responsive controls, keyboard navigation and clear loading, empty, error and success states. Support compatible mobile browser installation on the same application.
 - Plan limited offline display for the member QR card. Exclude receipts and payment evidence from offline caches. Test camera access and any service worker in a secure context.
 - Use synthetic records in development, private storage for evidence and verified backups for recovery. Test against the target MySQL version before deployment.
-- Phase 02 covers account access and dashboard foundations. Gym workflows follow the roadmap.
-- Phase 03 covers member records, configurable offerings and rate eligibility, promotions, and purchase requests awaiting payment. Payment confirmation is the entry point for entitlement activation.
+- Phase 04 covers manual payment review, membership and day-pass fulfillment under an approved policy, and internal receipts. Phase 07 will cover daily sales reporting.
 
 ## Client decisions pending
 
@@ -53,4 +52,6 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Production email provider and sender for verification, and whether phone or SMS verification is required later.
 - Actual membership prices and durations, exact renewal and expiration boundaries, and when a day pass begins and ends.
 - Approved rate-category eligibility and supporting identification workflow, promotion stacking and restrictions, and entry privileges per offering.
+- Approve each live payment channel, payee instructions, required evidence and which references are reliable and unique. Confirm the process for correcting a rejected payment that used a reserved reference.
+- Approve the renewal, expiration, month-end and day-pass activation rules before turning on confirmation for live payments. Confirm the Manila business-date cutoff, late confirmations and refund policy.
 - The client reported adviser approval for future AI coaching and live posture detection. Confirm the AI Trainer scope and revised manuscript, including workout routines, exercise demonstrations, workout logging and progress analytics, before implementation.

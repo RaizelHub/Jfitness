@@ -72,6 +72,7 @@ class MembershipController extends Controller
                 'currentTerm' => $member->terms()->activeAt(now())->latest('expires_at')->first()
                     ?? $member->terms()->where('starts_at', '>', now())->oldest('starts_at')->first()
                     ?? $member->terms()->latest('expires_at')->first(),
+                'activePasses' => $member->entitlements()->where('service_type', 'day_pass')->activeAt(now())->oldest('expires_at')->get(),
                 'purchases' => $member->purchaseRequests()->latest('id')->paginate(10)->withQueryString(),
             ],
         };

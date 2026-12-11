@@ -89,7 +89,7 @@ export type MembershipTerm = {
 export type PendingPurchase = {
     id: number;
     purpose: 'purchase' | 'renewal';
-    status: 'pending_payment';
+    status: 'pending_payment' | 'paid';
     total_cents: number;
     created_at: string;
     snapshot: {

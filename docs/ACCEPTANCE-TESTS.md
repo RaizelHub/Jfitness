@@ -1,5 +1,13 @@
 # Acceptance tests
 
+## Phase 04 verification executed on 2026-12-12
+
+- Isolated SQLite Pest suite passed 85 tests with 706 assertions. The payment scenarios covered pending and rejected states, approval gating, initial and renewal date rules, day passes, rollback, ownership, invalid evidence, reference reuse, exact prices and business-date reconciliation.
+- The disposable MariaDB 10.11.19 integration test held the member row lock while two confirmation workers started. In both the initial purchase and renewal scenarios, both workers returned the same receipt and only one new entitlement and confirmation event were recorded.
+- Chromium checked mobile evidence upload and pending status, desktop admin confirmation, active member status, and printable receipt styling. The browser used synthetic records and the isolated test policy.
+- Applied the Phase 04 migration to `jfitness` on MariaDB. All eleven migrations report `Ran`, live fulfillment remains disabled, and the new payment and receipt tables are empty.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed. Compatibility with the deployment MySQL version and physical-device testing remain pending.
+
 ## Phase 03 verification executed on 2026-12-12
 
 - The Phase 02 regression baseline passed all 52 tests before implementation. Phase 03 passed 73 Pest tests with 565 assertions on isolated SQLite, including account archival, role and ownership restrictions, offering availability, review decisions, exact price calculation, renewal requests and historical snapshots.
