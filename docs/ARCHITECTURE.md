@@ -35,6 +35,13 @@ Contact verification uses six-digit email codes that expire after ten minutes. L
 
 Laravel's `local` disk points to `storage/app/private`, outside the public web root. Use this location or equivalent private storage for future evidence and attachments. Validate uploads server-side and deliver them through authorized controllers. Reserve the public disk for explicitly public assets.
 
+## Membership catalog
+
+- Each member user gets one `members` profile and a unique server-generated number. The migration backfills existing accounts. Admins can correct names and archive accounts with a reason and audit record. Ownership, approved roles and archival are enforced in Laravel. Account state is separate from entitlement validity.
+- `service_offerings` covers plans and day passes. `rate_categories` and `offering_rates` configure category prices. `member_rate_verifications` records the decision, reviewer, timestamp and whether required identification was checked. Staff record the outcome of identification review and keep documents outside this workflow. `promotions` link to one or more offerings and may require an approved category.
+- Store PHP amounts in integer centavos and percentage discounts in basis points. Quoting uses one price option at a time, with availability evaluated on the Manila calendar date. The server locks the member and offering to submit a pending request and stores the original terms and price as a snapshot. Only later payment confirmation can create entitlements.
+- `membership_terms` holds UTC bounds and a historical snapshot. Status is derived from stored bounds. The start is inclusive and the stored end is exclusive. The rules that calculate the actual end and renewal dates require approval. The workspace contained no manuscript ERD file to compare against directly.
+
 ## PWA
 
 The web manifest starts at `/member` and provides standalone mode and app icons. Authentication and verification still run on launch. Phase 11 will implement a scoped service worker and minimize offline data. Keep authenticated responses, receipts and evidence out of caches. Evaluate any offline membership QR design for expiration and clearing on logout or account change. A scanner must contact Laravel to authorize entry. Validate installation, camera access and any service worker on physical devices over HTTPS. Loopback is suitable for supported desktop development scenarios. [MDN PWA installation requirements](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)

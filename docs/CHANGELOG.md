@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 03 · 2026-12-12
+
+- Added account-linked member records, an auditable directory and archival, and read-only membership history.
+- Added plans, day passes, rate categories, eligibility review, promotions, and a mobile membership catalog.
+- Stored server-calculated purchase quotes and historical snapshots. Requests remain pending payment.
+
 ## Phase 02 · 2026-12-11
 
 - Added database-backed Gym Admin and Gym Member roles, role-specific dashboards and profiles, and console-only admin provisioning.

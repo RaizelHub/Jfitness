@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Membership;
 
+use App\Models\ServiceOffering;
 use App\Services\CatalogMoney;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,8 +17,10 @@ class SaveOfferingRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        $offering = $this->route('offering');
+
         return [
-            'type' => ['required', Rule::in(['membership', 'day_pass'])],
+            'type' => ['required', Rule::in($offering instanceof ServiceOffering ? [$offering->type] : ['membership', 'day_pass'])],
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:3000'],
             'price' => ['required', CatalogMoney::AMOUNT_RULE],

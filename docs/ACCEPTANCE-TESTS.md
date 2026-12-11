@@ -1,5 +1,13 @@
 # Acceptance tests
 
+## Phase 03 verification executed on 2026-12-12
+
+- The Phase 02 regression baseline passed all 52 tests before implementation. Phase 03 passed 73 Pest tests with 565 assertions on isolated SQLite, including account archival, role and ownership restrictions, offering availability, review decisions, exact price calculation, renewal requests and historical snapshots.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed.
+- Applied the three migrations to MariaDB 10.11.19 in `jfitness`. The schema had zero existing member accounts at migration time. A rolled-back MariaDB exercise verified member uniqueness, exact request pricing and absence of entitlement creation.
+- Chromium exercised the desktop admin directory and offering publication, and submitted a member request at 320 px. The member view showed pending payment and no membership entitlement.
+- Compatibility testing against the deployment MySQL version remains pending.
+
 ## Phase 02 verification executed on 2026-12-11
 
 | Check                           | Result                                                                                                                                                                                                                                                                                                                         |

@@ -42,6 +42,7 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Plan limited offline display for the member QR card. Exclude receipts and payment evidence from offline caches. Test camera access and any service worker in a secure context.
 - Use synthetic records in development, private storage for evidence and verified backups for recovery. Test against the target MySQL version before deployment.
 - Phase 02 covers account access and dashboard foundations. Gym workflows follow the roadmap.
+- Phase 03 covers member records, configurable offerings and rate eligibility, promotions, and purchase requests awaiting payment. Payment confirmation is the entry point for entitlement activation.
 
 ## Client decisions pending
 
@@ -50,3 +51,6 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Sales cutoff in Manila time, late confirmation and adjustments to closed periods.
 - Planner sample size, lookback period and thresholds for Quiet, Moderate and Busy.
 - Production email provider and sender for verification, and whether phone or SMS verification is required later.
+- Actual membership prices and durations, exact renewal and expiration boundaries, and when a day pass begins and ends.
+- Approved rate-category eligibility and supporting identification workflow, promotion stacking and restrictions, and entry privileges per offering.
+- The client reported adviser approval for future AI coaching and live posture detection. Confirm the AI Trainer scope and revised manuscript, including workout routines, exercise demonstrations, workout logging and progress analytics, before implementation.

@@ -66,8 +66,7 @@ class OfferingController extends Controller
             $record = ServiceOffering::query()->lockForUpdate()->findOrFail($offering->id);
             abort_if($record->archived_at !== null, 403);
             $before = $record->only(['name', 'base_price_cents', 'published']);
-            // An existing offering keeps its type so historical links retain their meaning.
-            $record->fill($request->offeringAttributes())->fill(['type' => $record->getRawOriginal('type')])->save();
+            $record->fill($request->offeringAttributes())->save();
             AdminAudit::record($request->user(), $record, 'updated', ['before' => $before, 'after' => $record->only(array_keys($before))]);
         });
 

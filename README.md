@@ -2,7 +2,7 @@
 
 JFitness is a gym management and monitoring system for JFitness Gym in Malaybalay City, Bukidnon. It will support membership management, session tracking and daily sales reporting through a shared Laravel application with a mobile-first member portal and a desktop-oriented admin area.
 
-Phase 02 adds role-based sign-in, email code verification, account settings and separate admin and member interfaces. The dashboards describe the gym workflows that will become available in later phases.
+Phase 03 adds searchable member records, offerings, rate eligibility, promotions and pending purchase requests to the role-based portals.
 
 ## Technology and prerequisites
 
@@ -68,6 +68,10 @@ To exercise verification, register a new synthetic member. Get the six-digit cod
 Authorized server operators can provision a new Gym Admin with `php artisan jfitness:create-admin <email>`. The command prompts for the name and password. The new admin must sign in and verify the address. Public registration creates a Gym Member.
 
 Set `APP_NAME` and `APP_BRAND_MARK` to configure the interface name and initials. Test against the deployment version of MySQL before release, especially for transactional and concurrency-sensitive features.
+
+## Membership catalog
+
+In the admin sidebar, use **Plans and day passes** to set offerings, **Rate categories** to define eligibility and **Promotions** to attach limited-time prices. Staff review requests under **Eligibility reviews**. For a demo, label examples as synthetic and use fictional terms. A verified member can browse the **Membership** area and submit a purchase or eligible renewal request. The quoted price and offering details are recorded when the request is submitted.
 
 ## Run and verify
 

@@ -4,7 +4,7 @@
 | ----- | --------------------------------------------------- |
 | 01    | Project Initialization                              |
 | 02    | Authentication and Role-Based Layouts (implemented) |
-| 03    | Member and Membership Management                    |
+| 03    | Member and Membership Management (implemented)      |
 | 04    | Payment Verification and Receipts                   |
 | 05    | QR Check-in and Visit Tracking                      |
 | 06    | Coaches, Bookings, and Session Management           |
@@ -16,4 +16,8 @@
 | 12    | Security, Testing, and Quality Assurance            |
 | 13    | Deployment and Client Handover                      |
 
-Phase 03 is the next implementation phase. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before implementing the workflows they affect.
+Phase 04 is next. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before enabling the workflows they affect.
+
+## Future trainer scope
+
+Plan AI Trainer coaching, live posture detection, a workout routine builder, exercise demonstrations, workout logging and progress analytics. The exact trainer scope and revised manuscript are awaiting confirmation.

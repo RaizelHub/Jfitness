@@ -15,7 +15,7 @@ class EnsureActiveMember
     {
         $user = $request->user();
 
-        if ($user?->role === UserRole::Member && $user->member?->archived_at !== null) {
+        if ($user?->role === UserRole::Member && $user->member()->whereNotNull('archived_at')->exists()) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
