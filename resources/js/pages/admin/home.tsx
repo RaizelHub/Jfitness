@@ -11,11 +11,6 @@ import UnavailableSummary from '@/components/unavailable-summary';
 
 const summaries = [
     {
-        title: 'Active memberships',
-        detail: 'Requires membership records.',
-        icon: UsersRound,
-    },
-    {
         title: 'Expiring memberships',
         detail: 'Requires membership validity dates.',
         icon: CalendarClock,
@@ -42,7 +37,13 @@ const summaries = [
     },
 ];
 
-export default function AdminHome({ businessDate }: { businessDate: string }) {
+export default function AdminHome({
+    businessDate,
+    activeMemberships,
+}: {
+    businessDate: string;
+    activeMemberships: number;
+}) {
     return (
         <>
             <Head title="Admin dashboard" />
@@ -64,6 +65,18 @@ export default function AdminHome({ businessDate }: { businessDate: string }) {
                     Gym activity
                 </h2>
                 <dl className="mt-4 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="bg-card p-5 sm:p-6">
+                        <dt className="flex items-center gap-3 text-sm font-semibold">
+                            <UsersRound
+                                aria-hidden
+                                className="size-4 text-muted-foreground"
+                            />{' '}
+                            Active memberships
+                        </dt>
+                        <dd className="mt-4 text-2xl font-semibold tabular-nums">
+                            {activeMemberships}
+                        </dd>
+                    </div>
                     {summaries.map((summary) => (
                         <UnavailableSummary key={summary.title} {...summary} />
                     ))}

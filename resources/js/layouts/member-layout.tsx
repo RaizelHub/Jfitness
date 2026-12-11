@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { House, LogOut, UserRound } from 'lucide-react';
+import { CreditCard, House, LogOut, UserRound } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
@@ -7,14 +7,16 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { dashboard, profile } from '@/routes/member';
+import { index as membership } from '@/routes/member/membership';
 
 const items = [
     { label: 'Home', href: dashboard(), icon: House },
+    { label: 'Membership', href: membership(), icon: CreditCard },
     { label: 'Profile', href: profile(), icon: UserRound },
 ];
 
 export default function MemberLayout({ children }: PropsWithChildren) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <div className="min-h-svh pb-[calc(5.25rem+env(safe-area-inset-bottom))]">
@@ -46,9 +48,9 @@ export default function MemberLayout({ children }: PropsWithChildren) {
                 aria-label="Member navigation"
                 className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
             >
-                <div className="mx-auto grid max-w-sm grid-cols-2 gap-2 px-4 py-1.5">
+                <div className="mx-auto grid max-w-sm grid-cols-3 gap-2 px-4 py-1.5">
                     {items.map(({ label, href, icon: Icon }) => {
-                        const active = isCurrentUrl(href);
+                        const active = isCurrentOrParentUrl(href);
 
                         return (
                             <Link

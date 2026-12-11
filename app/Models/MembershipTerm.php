@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property int $id
+ * @property int $service_offering_id
+ * @property CarbonImmutable $starts_at
+ * @property CarbonImmutable $expires_at
+ * @property array<string, mixed> $snapshot
+ */
+class MembershipTerm extends Model
+{
+    protected function casts(): array
+    {
+        return ['snapshot' => 'array', 'starts_at' => 'immutable_datetime', 'expires_at' => 'immutable_datetime'];
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeActiveAt(Builder $query, \DateTimeInterface $at): void
+    {
+        $query->where('starts_at', '<=', $at)->where('expires_at', '>', $at);
+    }
+}

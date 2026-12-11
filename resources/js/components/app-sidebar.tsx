@@ -1,5 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { LayoutDashboard, UserRound } from 'lucide-react';
+import {
+    BadgePercent,
+    ClipboardCheck,
+    CreditCard,
+    LayoutDashboard,
+    Tags,
+    UserRound,
+    UsersRound,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +22,11 @@ import {
     SidebarRail,
 } from '@/components/ui/sidebar';
 import { dashboard, profile } from '@/routes/admin';
+import { index as eligibility } from '@/routes/admin/eligibility';
+import { index as members } from '@/routes/admin/members';
+import { index as offerings } from '@/routes/admin/offerings';
+import { index as promotions } from '@/routes/admin/promotions';
+import { index as rates } from '@/routes/admin/rates';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -48,6 +61,28 @@ export function AppSidebar() {
 
             <SidebarContent className="py-5">
                 <NavMain label="Overview" items={mainNavItems} />
+                <NavMain
+                    label="Membership"
+                    items={[
+                        { title: 'Members', href: members(), icon: UsersRound },
+                        {
+                            title: 'Plans and day passes',
+                            href: offerings(),
+                            icon: CreditCard,
+                        },
+                        { title: 'Rate categories', href: rates(), icon: Tags },
+                        {
+                            title: 'Eligibility reviews',
+                            href: eligibility(),
+                            icon: ClipboardCheck,
+                        },
+                        {
+                            title: 'Promotions',
+                            href: promotions(),
+                            icon: BadgePercent,
+                        },
+                    ]}
+                />
                 <NavMain
                     label="Account"
                     items={[

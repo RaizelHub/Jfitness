@@ -1,9 +1,19 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { CalendarDays, CreditCard, Footprints } from 'lucide-react';
 import UnavailableSummary from '@/components/unavailable-summary';
+import { Button } from '@/components/ui/button';
+import { membershipLabels } from '@/lib/membership';
+import { index as membership } from '@/routes/member/membership';
 import type { Auth } from '@/types';
+import type { MembershipStatus } from '@/types/membership';
 
-export default function MemberHome() {
+export default function MemberHome({
+    memberNumber,
+    membershipStatus,
+}: {
+    memberNumber: string;
+    membershipStatus: MembershipStatus;
+}) {
     const { auth } = usePage<{ auth: Auth }>().props;
 
     return (
@@ -29,10 +39,16 @@ export default function MemberHome() {
                         className="size-5 shrink-0 text-brand"
                     />
                 </div>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-panel-muted">
-                    Membership status, validity dates and your digital card will
-                    appear here when membership management is available.
+                <p className="mt-3 font-semibold text-panel-foreground">
+                    {membershipLabels[membershipStatus]}
                 </p>
+                <p className="mt-1 text-sm text-panel-muted">{memberNumber}</p>
+                <Button
+                    className="mt-4 h-11 bg-brand text-brand-foreground hover:bg-brand/90"
+                    asChild
+                >
+                    <Link href={membership()}>Manage membership</Link>
+                </Button>
             </section>
 
             <section aria-labelledby="member-activity" className="mt-8">
