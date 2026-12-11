@@ -11,6 +11,11 @@ class ProfileUpdateRequest extends FormRequest
 {
     use ProfileValidationRules;
 
+    public function authorize(): bool
+    {
+        return $this->user()->can('update', $this->user());
+    }
+
     /**
      * Prepare the data for validation.
      */

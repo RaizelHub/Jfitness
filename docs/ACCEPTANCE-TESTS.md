@@ -1,5 +1,17 @@
 # Acceptance tests
 
+## Phase 02 verification executed on 2026-12-11
+
+| Check                           | Result                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Baseline                        | Phase 01 built successfully and all five baseline migrations were present before implementation.                                                                                                                                                                                                                               |
+| `jfitness` migrations           | Both additive migrations ran on MariaDB 10.11.19. Verified the non-null `admin`/`member` enum column with default `member`, and the `contact_verifications` table. All seven migrations report `Ran`.                                                                                                                          |
+| Pest on isolated SQLite         | 52 passed with 260 assertions. Coverage includes account registration, role tampering, admin and member login, remember-me, session rotation and logout, portal restrictions, verification expiry and attempt limits, resend throttling, password reset, profile and password updates, and dev seeding and admin provisioning. |
+| PHP and frontend                | Pint, PHPStan, ESLint, TypeScript, Vite+ checks and the production build passed.                                                                                                                                                                                                                                               |
+| Chromium with disposable SQLite | Admin dashboard and sidebar at 1440 px, admin drawer at 390 px, member dashboard at 320 and 390 px, role-specific profile and logout navigation, keyboard password visibility, registration and email verification using the local log transport. A login POST without a CSRF token returned 419.                              |
+
+Physical mobile devices, other browser engines, production email delivery and deployment MySQL compatibility remain pending.
+
 ## Phase 01 verification executed on 2026-12-11
 
 The starter tests cover registration, sign-in, password reset, email verification, two-factor authentication and account settings. `PortalAccessTest.php` checks that both portals require authentication, that the member portal requires verification and that verified accounts are denied admin access. These automated scenarios use synthetic records and an isolated SQLite database.

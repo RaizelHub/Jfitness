@@ -15,7 +15,11 @@ JFitness is a single-site modular monolith. Laravel owns authentication, authori
 | `resources/js/pages/admin`, `resources/js/pages/member`, `resources/js/layouts` | Desktop-oriented admin and mobile-first member shells and pages.                       |
 | `tests/Feature`, `tests/Unit`, `docs`                                           | Automated tests and technical documentation.                                           |
 
-The `/member` area is available to authenticated, verified accounts in Phase 01. `/admin` requires authentication, verification and the `access-admin` Laravel ability. The ability denies all accounts in Phase 01. Phase 02 will use a persisted admin role and server-side checks. Future record-level access will use policies that validate ownership or an authorized administrative action. Self-registration uses the Fortify allowlist for name, email and password.
+Verified members use `/member/dashboard` and `/member/profile`. Verified admins use `/admin/dashboard` and `/admin/profile`. Laravel applies `auth`, a role-specific `can` ability backed by `UserPolicy`, and `verified` to each route group. The shared `/dashboard` entry resolves the user's role on the server. The shared profile action updates only the session owner's validated name and email, and unverified accounts can use it to correct their address.
+
+`users.role` accepts `admin` or `member` and defaults to `member` for existing records and new registrations. The PHP `UserRole` enum mirrors the database constraint. Role and verification fields are outside the public input allowlist. Admin provisioning requires access to the application server console. Coach records will be profiles managed by the gym.
+
+The admin shell uses shadcn's collapsible sidebar and account menu. Planned sidebar groups cover Membership, Operations, Finance, Equipment and Administration as those modules ship. The member shell uses safe-area-aware bottom navigation for Home and Profile. Bookings, QR Card and Explore become navigation destinations when their backend features exist. Dashboard summaries use explicit unavailable states.
 
 ## Database, timestamps and money
 
@@ -25,7 +29,9 @@ The `/member` area is available to authenticated, verified accounts in Phase 01.
 
 ## Security and private files
 
-Inertia runs under Laravel's web middleware, including session and CSRF controls. Fortify provides hashed passwords, authentication rate limiting, verification, password reset, optional two-factor authentication and passkeys. The local environment uses encrypted database sessions and HTTP-only SameSite=Lax cookies. Enable secure cookies and disable debug under HTTPS in deployment. Keep secrets in the runtime environment.
+Inertia runs under Laravel's web middleware, including session and CSRF controls. Fortify provides hashed passwords, remember-me, session rotation and logout invalidation, login throttling, password recovery, two-factor authentication and passkeys. The local environment uses encrypted database sessions and HTTP-only SameSite=Lax cookies. Enable secure cookies and disable debug under HTTPS in deployment. Keep secrets in the runtime environment.
+
+Contact verification uses six-digit email codes that expire after ten minutes. Laravel stores a keyed digest and permits five incorrect attempts per code. A user can resend after 60 seconds, subject to five resend requests per hour. Issuance and consumption lock the relevant account row. Successful verification removes the challenge, and email changes invalidate both the challenge and verified status. Use a configured email mailer in deployment and Laravel's log transport for local development. Client decisions remain open for the production mail provider and sender, and for any later requirement to verify phone numbers or use SMS.
 
 Laravel's `local` disk points to `storage/app/private`, outside the public web root. Use this location or equivalent private storage for future evidence and attachments. Validate uploads server-side and deliver them through authorized controllers. Reserve the public disk for explicitly public assets.
 

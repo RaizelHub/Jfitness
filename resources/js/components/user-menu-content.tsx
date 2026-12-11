@@ -9,7 +9,8 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
-import { edit } from '@/routes/profile';
+import { profile as adminProfile } from '@/routes/admin';
+import { profile as memberProfile } from '@/routes/member';
 import type { User } from '@/types';
 
 type Props = {
@@ -36,12 +37,15 @@ export function UserMenuContent({ user }: Props) {
                 <DropdownMenuItem asChild>
                     <Link
                         className="block w-full cursor-pointer"
-                        href={edit()}
-                        prefetch
+                        href={
+                            user.role === 'admin'
+                                ? adminProfile()
+                                : memberProfile()
+                        }
                         onClick={cleanup}
                     >
                         <Settings className="mr-2" />
-                        Settings
+                        Profile
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuGroup>

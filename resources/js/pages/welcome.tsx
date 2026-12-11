@@ -28,7 +28,9 @@ export default function Welcome() {
                         {auth.user ? (
                             <Button asChild size="lg" className="h-11">
                                 <Link href={dashboard()}>
-                                    Open member portal{' '}
+                                    {auth.user.role === 'admin'
+                                        ? 'Open admin dashboard'
+                                        : 'Open member portal'}{' '}
                                     <ArrowRight aria-hidden />
                                 </Link>
                             </Button>

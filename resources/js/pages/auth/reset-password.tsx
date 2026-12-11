@@ -50,6 +50,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
                                 autoFocus
+                                required
                                 placeholder="Password"
                                 passwordrules={passwordRules}
                             />
@@ -66,6 +67,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
                                 placeholder="Confirm password"
+                                required
                                 passwordrules={passwordRules}
                             />
                             <InputError

@@ -1,34 +1,28 @@
-import { Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
-import AppLogo from '@/components/app-logo';
-import { Button } from '@/components/ui/button';
-import { logout } from '@/routes';
-import { home } from '@/routes/admin';
+import { usePage } from '@inertiajs/react';
+import type { PropsWithChildren } from 'react';
+import { AppContent } from '@/components/app-content';
+import { AppShell } from '@/components/app-shell';
+import { AppSidebar } from '@/components/app-sidebar';
+import { AppSidebarHeader } from '@/components/app-sidebar-header';
+import { dashboard, profile } from '@/routes/admin';
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default function AdminLayout({ children }: PropsWithChildren) {
+    const { component } = usePage();
+    const breadcrumbs = [{ title: 'Dashboard', href: dashboard() }];
+
+    if (component.startsWith('settings/')) {
+        breadcrumbs.push({ title: 'Account', href: profile() });
+    }
+
     return (
-        <div className="min-h-svh bg-muted/30">
-            <header className="border-b bg-background">
-                <nav
-                    aria-label="Admin account"
-                    className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-6 lg:px-10"
-                >
-                    <Link
-                        href={home()}
-                        className="flex items-center gap-1.5 rounded-md"
-                    >
-                        <AppLogo />
-                    </Link>
-                    <Button asChild variant="ghost" className="h-11">
-                        <Link href={logout()} as="button">
-                            Sign out
-                        </Link>
-                    </Button>
-                </nav>
-            </header>
-            <main className="mx-auto max-w-7xl px-6 py-12 lg:px-10">
-                {children}
-            </main>
-        </div>
+        <AppShell>
+            <AppSidebar />
+            <AppContent className="min-w-0">
+                <AppSidebarHeader breadcrumbs={breadcrumbs} />
+                <div className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
+                    {children}
+                </div>
+            </AppContent>
+        </AppShell>
     );
 }

@@ -1,34 +1,73 @@
-import { Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { House, LogOut, UserRound } from 'lucide-react';
+import type { PropsWithChildren } from 'react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
-import { home } from '@/routes/member';
+import { dashboard, profile } from '@/routes/member';
 
-export default function MemberLayout({ children }: { children: ReactNode }) {
+const items = [
+    { label: 'Home', href: dashboard(), icon: House },
+    { label: 'Profile', href: profile(), icon: UserRound },
+];
+
+export default function MemberLayout({ children }: PropsWithChildren) {
+    const { isCurrentUrl } = useCurrentUrl();
+
     return (
-        <div className="min-h-svh bg-background">
-            <header className="border-b">
-                <nav
-                    aria-label="Member account"
-                    className="mx-auto flex h-16 max-w-xl items-center justify-between gap-3 px-5"
-                >
+        <div className="min-h-svh pb-[calc(5.25rem+env(safe-area-inset-bottom))]">
+            <header className="border-b bg-card pt-[env(safe-area-inset-top)]">
+                <div className="mx-auto flex min-h-16 max-w-3xl items-center justify-between gap-3 px-5 sm:px-8">
                     <Link
-                        href={home()}
-                        className="flex items-center gap-1.5 rounded-md"
+                        href={dashboard()}
+                        className="inline-flex min-h-11 min-w-0 items-center rounded-md"
                     >
                         <AppLogo />
                     </Link>
-                    <Button asChild variant="ghost" className="h-11">
-                        <Link href={logout()} as="button">
-                            Sign out
+                    <Button variant="ghost" asChild className="h-11 shrink-0">
+                        <Link
+                            href={logout()}
+                            as="button"
+                            onClick={() => router.flushAll()}
+                        >
+                            <LogOut aria-hidden /> Sign out
                         </Link>
                     </Button>
-                </nav>
+                </div>
             </header>
-            <main className="mx-auto max-w-xl px-5 py-10 sm:py-14">
+
+            <main className="mx-auto max-w-3xl px-5 py-7 sm:px-8 sm:py-12">
                 {children}
             </main>
+
+            <nav
+                aria-label="Member navigation"
+                className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
+            >
+                <div className="mx-auto grid max-w-sm grid-cols-2 gap-2 px-4 py-1.5">
+                    {items.map(({ label, href, icon: Icon }) => {
+                        const active = isCurrentUrl(href);
+
+                        return (
+                            <Link
+                                key={label}
+                                href={href}
+                                aria-current={active ? 'page' : undefined}
+                                className={cn(
+                                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-md text-xs font-semibold text-muted-foreground hover:bg-muted',
+                                    active &&
+                                        'bg-accent text-accent-foreground',
+                                )}
+                            >
+                                <Icon aria-hidden className="size-5" />
+                                {label}
+                            </Link>
+                        );
+                    })}
+                </div>
+            </nav>
         </div>
     );
 }

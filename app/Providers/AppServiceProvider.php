@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -26,8 +27,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        // Phase 02 will grant this ability using the persisted admin role.
-        Gate::define('access-admin', fn (): bool => false);
+        Gate::define('access-admin', [UserPolicy::class, 'accessAdmin']);
+        Gate::define('access-member', [UserPolicy::class, 'accessMember']);
     }
 
     /**

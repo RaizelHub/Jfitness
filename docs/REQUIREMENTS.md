@@ -41,7 +41,7 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Provide accessible responsive controls, keyboard navigation and clear loading, empty, error and success states. Support compatible mobile browser installation on the same application.
 - Plan limited offline display for the member QR card. Exclude receipts and payment evidence from offline caches. Test camera access and any service worker in a secure context.
 - Use synthetic records in development, private storage for evidence and verified backups for recovery. Test against the target MySQL version before deployment.
-- Phase 01 covers project and architecture setup. Role assignment, dashboards and gym workflows follow the roadmap.
+- Phase 02 covers account access and dashboard foundations. Gym workflows follow the roadmap.
 
 ## Client decisions pending
 
@@ -49,3 +49,4 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Cancellation windows, no-show handling and prepaid session eligibility.
 - Sales cutoff in Manila time, late confirmation and adjustments to closed periods.
 - Planner sample size, lookback period and thresholds for Quiet, Moderate and Busy.
+- Production email provider and sender for verification, and whether phone or SMS verification is required later.

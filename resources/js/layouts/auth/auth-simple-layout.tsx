@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -9,30 +9,38 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link
-                            href={home()}
-                            className="flex flex-col items-center gap-2 font-medium"
+        <div className="flex min-h-svh flex-col">
+            <header className="border-b bg-panel pt-[env(safe-area-inset-top)] text-panel-foreground">
+                <div className="mx-auto flex min-h-16 max-w-6xl items-center px-5 sm:px-8">
+                    <Link
+                        href={home()}
+                        className="inline-flex min-h-11 items-center rounded-md"
+                    >
+                        <AppLogo />
+                    </Link>
+                </div>
+            </header>
+            <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-5 py-8 sm:px-8 sm:py-14">
+                <section
+                    aria-labelledby="auth-title"
+                    className="rounded-lg border bg-card p-6 sm:p-8 [&_[data-slot=input]]:h-11 [&_button[data-slot=button]]:min-h-11"
+                >
+                    <header className="mb-7">
+                        <h1
+                            id="auth-title"
+                            className="text-3xl font-semibold tracking-tight"
                         >
-                            <div className="mb-1 flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                                <AppLogoIcon />
-                            </div>
-                            <span className="sr-only">JFitness home</span>
-                        </Link>
-
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-center text-sm text-muted-foreground">
+                            {title}
+                        </h1>
+                        {description && (
+                            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                                 {description}
                             </p>
-                        </div>
-                    </div>
+                        )}
+                    </header>
                     {children}
-                </div>
-            </div>
+                </section>
+            </main>
         </div>
     );
 }

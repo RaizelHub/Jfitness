@@ -2,7 +2,7 @@
 
 JFitness is a gym management and monitoring system for JFitness Gym in Malaybalay City, Bukidnon. It will support membership management, session tracking and daily sales reporting through a shared Laravel application with a mobile-first member portal and a desktop-oriented admin area.
 
-Phase 01 includes the Fortify sign-in and account flows, starter pages for both portals, the MariaDB schema for the starter kit and web app installation metadata. Gym operations and role assignment begin in later phases.
+Phase 02 adds role-based sign-in, email code verification, account settings and separate admin and member interfaces. The dashboards describe the gym workflows that will become available in later phases.
 
 ## Technology and prerequisites
 
@@ -53,7 +53,21 @@ php artisan migrate
 php artisan migrate:status
 ```
 
-Use synthetic accounts, and keep real member information and payment evidence out of development. Local verification and password reset emails go to the Laravel log by default, which contains private tokens and should stay local. Test against the deployment version of MySQL before release, especially for transactional and concurrency-sensitive features.
+## Development accounts
+
+Set `JFITNESS_DEV_ADMIN_PASSWORD` and `JFITNESS_DEV_MEMBER_PASSWORD` in your untracked `.env` to separate passwords of 12–72 bytes. With `APP_ENV=local`, run the explicit development seeder after migrating.
+
+```powershell
+php artisan db:seed --class=DevelopmentAccountSeeder
+```
+
+Sign in with `admin@jfitness.test` for `/admin/dashboard` or `member@jfitness.test` for `/member/dashboard`. Use the passwords from your `.env`. The seeder creates verified synthetic accounts and preserves existing credentials on rerun. It refuses to run outside the local environment.
+
+To exercise verification, register a new synthetic member. Get the six-digit code from the local Laravel log under `storage/logs/` when using `MAIL_MAILER=log`. Password reset links use the same local mail transport by default. Keep logs private. Set `CONTACT_VERIFICATION_MAILER` to select a different configured Laravel mailer for verification. Email sender and deployment transport still require client confirmation.
+
+Authorized server operators can provision a new Gym Admin with `php artisan jfitness:create-admin <email>`. The command prompts for the name and password. The new admin must sign in and verify the address. Public registration creates a Gym Member.
+
+Set `APP_NAME` and `APP_BRAND_MARK` to configure the interface name and initials. Test against the deployment version of MySQL before release, especially for transactional and concurrency-sensitive features.
 
 ## Run and verify
 

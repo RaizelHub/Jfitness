@@ -1,78 +1,77 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
-import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import { cn, toUrl } from '@/lib/utils';
+import { profile as adminProfile } from '@/routes/admin';
 import { edit as editAppearance } from '@/routes/appearance';
-import { edit } from '@/routes/profile';
+import { profile as memberProfile } from '@/routes/member';
 import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
-
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        href: edit(),
-        icon: null,
-    },
-    {
-        title: 'Security',
-        href: editSecurity(),
-        icon: null,
-    },
-    {
-        title: 'Appearance',
-        href: editAppearance(),
-        icon: null,
-    },
-];
+import { notice } from '@/routes/verification';
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const {
+        component,
+        props: { auth },
+    } = usePage();
+    const items = [
+        {
+            key: 'settings/profile',
+            label: 'Profile',
+            href:
+                auth.user?.role === 'admin' ? adminProfile() : memberProfile(),
+        },
+        { key: 'settings/security', label: 'Security', href: editSecurity() },
+        {
+            key: 'settings/appearance',
+            label: 'Appearance',
+            href: editAppearance(),
+        },
+    ];
+    const current = items.find((item) => item.key === component);
 
     return (
-        <div className="px-4 py-6">
-            <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
-            />
-
-            <div className="flex flex-col lg:flex-row lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
+        <>
+            <header className="mb-6">
+                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                    {current?.label ?? 'Account settings'}
+                </h1>
+                {auth.user?.email_verified_at ? (
                     <nav
-                        className="flex flex-col space-y-1 space-x-0"
-                        aria-label="Settings"
+                        aria-label="Account settings"
+                        className="mt-4 flex flex-wrap gap-1 border-b pb-2"
                     >
-                        {sidebarNavItems.map((item, index) => (
+                        {items.map((item) => (
                             <Button
-                                key={`${toUrl(item.href)}-${index}`}
-                                size="sm"
-                                variant="ghost"
                                 asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': isCurrentOrParentUrl(item.href),
-                                })}
+                                key={item.key}
+                                className="min-h-11"
+                                variant={
+                                    item === current ? 'secondary' : 'ghost'
+                                }
                             >
-                                <Link href={item.href}>
-                                    {item.icon && (
-                                        <item.icon className="h-4 w-4" />
-                                    )}
-                                    {item.title}
+                                <Link
+                                    href={item.href}
+                                    aria-current={
+                                        item === current ? 'page' : undefined
+                                    }
+                                >
+                                    {item.label}
                                 </Link>
                             </Button>
                         ))}
                     </nav>
-                </aside>
-
-                <Separator className="my-6 lg:hidden" />
-
-                <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">
-                        {children}
-                    </section>
-                </div>
-            </div>
-        </div>
+                ) : (
+                    <Button
+                        asChild
+                        variant="link"
+                        className="mt-2 min-h-11 px-0"
+                    >
+                        <Link href={notice()}>Back to verification</Link>
+                    </Button>
+                )}
+            </header>
+            <section className="max-w-2xl space-y-9 rounded-lg border bg-card p-5 sm:p-7">
+                {children}
+            </section>
+        </>
     );
 }
