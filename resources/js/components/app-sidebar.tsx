@@ -3,9 +3,11 @@ import {
     BadgePercent,
     ClipboardCheck,
     CreditCard,
+    DoorOpen,
     Landmark,
     LayoutDashboard,
     ReceiptText,
+    ScanLine,
     Tags,
     UserRound,
     UsersRound,
@@ -25,6 +27,7 @@ import {
     SidebarRail,
 } from '@/components/ui/sidebar';
 import { dashboard, profile } from '@/routes/admin';
+import { index as checkIn } from '@/routes/admin/check-in';
 import { index as eligibility } from '@/routes/admin/eligibility';
 import { index as members } from '@/routes/admin/members';
 import { index as offerings } from '@/routes/admin/offerings';
@@ -33,6 +36,7 @@ import { index as payments } from '@/routes/admin/payments';
 import { index as promotions } from '@/routes/admin/promotions';
 import { index as rates } from '@/routes/admin/rates';
 import { index as receipts } from '@/routes/admin/receipts';
+import { index as visits } from '@/routes/admin/visits';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -67,6 +71,17 @@ export function AppSidebar() {
 
             <SidebarContent className="py-5">
                 <NavMain label="Overview" items={mainNavItems} />
+                <NavMain
+                    label="Front desk"
+                    items={[
+                        { title: 'Check-in', href: checkIn(), icon: ScanLine },
+                        {
+                            title: 'Visit history',
+                            href: visits(),
+                            icon: DoorOpen,
+                        },
+                    ]}
+                />
                 <NavMain
                     label="Membership"
                     items={[

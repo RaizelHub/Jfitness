@@ -59,4 +59,16 @@ class Member extends Model
     {
         return $this->hasMany(PurchaseRequest::class);
     }
+
+    /** @return HasMany<MemberQrIdentifier, $this> */
+    public function qrIdentifiers(): HasMany
+    {
+        return $this->hasMany(MemberQrIdentifier::class);
+    }
+
+    /** @return HasMany<GymVisit, $this> */
+    public function gymVisits(): HasMany
+    {
+        return $this->hasMany(GymVisit::class);
+    }
 }

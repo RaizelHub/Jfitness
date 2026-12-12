@@ -8,6 +8,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import UnavailableSummary from '@/components/unavailable-summary';
+import { index as checkIn } from '@/routes/admin/check-in';
 import { index as payments } from '@/routes/admin/payments';
 
 const summaries = [
@@ -15,11 +16,6 @@ const summaries = [
         title: 'Expiring memberships',
         detail: 'Requires membership validity dates.',
         icon: CalendarClock,
-    },
-    {
-        title: "Today's visits",
-        detail: 'Requires verified gym check-ins.',
-        icon: DoorOpen,
     },
     {
         title: "Today's sales",
@@ -37,10 +33,12 @@ export default function AdminHome({
     businessDate,
     activeMemberships,
     pendingPayments,
+    todayVisits,
 }: {
     businessDate: string;
     activeMemberships: number;
     pendingPayments: number;
+    todayVisits: number;
 }) {
     return (
         <>
@@ -90,6 +88,23 @@ export default function AdminHome({
                         </dt>
                         <dd className="mt-4 text-2xl font-semibold tabular-nums">
                             {pendingPayments}
+                        </dd>
+                    </div>
+                    <div className="bg-card p-5 sm:p-6">
+                        <dt className="flex items-center gap-3 text-sm font-semibold">
+                            <DoorOpen
+                                aria-hidden
+                                className="size-4 text-muted-foreground"
+                            />
+                            <Link
+                                href={checkIn()}
+                                className="underline-offset-4 hover:underline"
+                            >
+                                Today’s visits
+                            </Link>
+                        </dt>
+                        <dd className="mt-4 text-2xl font-semibold tabular-nums">
+                            {todayVisits}
                         </dd>
                     </div>
                     {summaries.map((summary) => (

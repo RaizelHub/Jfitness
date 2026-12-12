@@ -27,4 +27,9 @@ class MemberPolicy
     {
         return $user->role === UserRole::Member && $user->id === $member->user_id && $member->archived_at === null;
     }
+
+    public function manageQr(User $user, Member $member): bool
+    {
+        return $user->role === UserRole::Admin || $this->requestOffering($user, $member);
+    }
 }

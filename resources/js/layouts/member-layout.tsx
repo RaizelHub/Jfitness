@@ -1,5 +1,12 @@
 import { Link, router } from '@inertiajs/react';
-import { CreditCard, House, LogOut, UserRound, Wallet } from 'lucide-react';
+import {
+    CreditCard,
+    House,
+    LogOut,
+    QrCode,
+    UserRound,
+    Wallet,
+} from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
@@ -9,11 +16,13 @@ import { logout } from '@/routes';
 import { dashboard, profile } from '@/routes/member';
 import { index as membership } from '@/routes/member/membership';
 import { index as payments } from '@/routes/member/payments';
+import { show as qrCard } from '@/routes/member/qr-card';
 import { index as receipts } from '@/routes/member/receipts';
 
 const items = [
     { label: 'Home', href: dashboard(), icon: House },
     { label: 'Membership', href: membership(), icon: CreditCard },
+    { label: 'QR card', href: qrCard(), icon: QrCode },
     { label: 'Payments', href: payments(), icon: Wallet },
     { label: 'Profile', href: profile(), icon: UserRound },
 ];
@@ -51,7 +60,7 @@ export default function MemberLayout({ children }: PropsWithChildren) {
                 aria-label="Member navigation"
                 className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
             >
-                <div className="mx-auto grid max-w-sm grid-cols-4 gap-1 px-2 py-1.5">
+                <div className="mx-auto grid max-w-sm grid-cols-[1fr_1.25fr_1fr_1fr_1fr] gap-1 px-2 py-1.5">
                     {items.map(({ label, href, icon: Icon }) => {
                         const active =
                             isCurrentOrParentUrl(href) ||

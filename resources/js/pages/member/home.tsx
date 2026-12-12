@@ -1,18 +1,27 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { CalendarDays, CreditCard, Footprints } from 'lucide-react';
+import { CalendarDays, CreditCard } from 'lucide-react';
+import MemberVisitList from '@/components/entry/member-visit-list';
+import { CatalogPanel } from '@/components/membership/catalog';
 import UnavailableSummary from '@/components/unavailable-summary';
 import { Button } from '@/components/ui/button';
 import { membershipLabels } from '@/lib/membership';
 import { index as membership } from '@/routes/member/membership';
+import { show as qrCard } from '@/routes/member/qr-card';
+import { index as visits } from '@/routes/member/visits';
 import type { Auth } from '@/types';
+import type { Visit } from '@/types/entry';
 import type { MembershipStatus } from '@/types/membership';
 
 export default function MemberHome({
     memberNumber,
     membershipStatus,
+    visitCount,
+    recentVisits,
 }: {
     memberNumber: string;
     membershipStatus: MembershipStatus;
+    visitCount: number;
+    recentVisits: Visit[];
 }) {
     const { auth } = usePage<{ auth: Auth }>().props;
 
@@ -43,12 +52,21 @@ export default function MemberHome({
                     {membershipLabels[membershipStatus]}
                 </p>
                 <p className="mt-1 text-sm text-panel-muted">{memberNumber}</p>
-                <Button
-                    className="mt-4 h-11 bg-brand text-brand-foreground hover:bg-brand/90"
-                    asChild
-                >
-                    <Link href={membership()}>Manage membership</Link>
-                </Button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                        className="h-11 bg-brand text-brand-foreground hover:bg-brand/90"
+                        asChild
+                    >
+                        <Link href={qrCard()}>Show membership QR</Link>
+                    </Button>
+                    <Button
+                        className="h-11 border-panel-border bg-transparent text-panel-foreground hover:bg-panel-border hover:text-panel-foreground"
+                        variant="outline"
+                        asChild
+                    >
+                        <Link href={membership()}>Manage membership</Link>
+                    </Button>
+                </div>
             </section>
 
             <section aria-labelledby="member-activity" className="mt-8">
@@ -58,16 +76,25 @@ export default function MemberHome({
                 >
                     Activity
                 </h2>
-                <dl className="mt-3 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2">
+                <CatalogPanel className="mt-3" title="Recent visits">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm text-muted-foreground">
+                            {visitCount}{' '}
+                            {visitCount === 1
+                                ? 'recorded visit'
+                                : 'recorded visits'}
+                        </p>
+                        <Button asChild variant="outline">
+                            <Link href={visits()}>View history</Link>
+                        </Button>
+                    </div>
+                    <MemberVisitList visits={recentVisits} />
+                </CatalogPanel>
+                <dl className="mt-4 overflow-hidden rounded-lg border bg-border">
                     <UnavailableSummary
                         title="Upcoming bookings"
                         detail="Booking and session balances are coming in a later phase."
                         icon={CalendarDays}
-                    />
-                    <UnavailableSummary
-                        title="Recent visits"
-                        detail="Visits will show here once check-in is available."
-                        icon={Footprints}
                     />
                 </dl>
             </section>

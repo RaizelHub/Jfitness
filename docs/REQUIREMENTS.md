@@ -54,4 +54,5 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Approved rate-category eligibility and supporting identification workflow, promotion stacking and restrictions, and entry privileges per offering.
 - Approve each live payment channel, payee instructions, required evidence and which references are reliable and unique. Confirm the process for correcting a rejected payment that used a reserved reference.
 - Approve the renewal, expiration, month-end and day-pass activation rules before turning on confirmation for live payments. Confirm the Manila business-date cutoff, late confirmations and refund policy.
+- Approve QR entry privileges, allowed Manila windows, repeat check-in timing and the staff identity verification procedure before enabling live entry.
 - The client reported adviser approval for future AI coaching and live posture detection. Confirm the AI Trainer scope and revised manuscript, including workout routines, exercise demonstrations, workout logging and progress analytics, before implementation.

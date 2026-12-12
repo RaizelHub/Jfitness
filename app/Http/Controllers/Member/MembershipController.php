@@ -30,6 +30,8 @@ class MembershipController extends Controller
         return Inertia::render('member/home', [
             'memberNumber' => $member->number,
             'membershipStatus' => MembershipStatus::for($member),
+            'visitCount' => $member->gymVisits()->count(),
+            'recentVisits' => $member->gymVisits()->latest('checked_in_at')->latest('id')->limit(3)->get(['id', 'checked_in_at', 'business_date']),
         ]);
     }
 

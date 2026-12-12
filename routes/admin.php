@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CheckInController;
 use App\Http\Controllers\Admin\EligibilityController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\OfferingController;
@@ -7,11 +8,14 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\RateController;
+use App\Http\Controllers\Admin\VisitController;
 use App\Http\Controllers\Payments\EvidenceController;
 use App\Http\Controllers\Payments\ReceiptController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Models\GymVisit;
 use App\Models\MembershipTerm;
 use App\Models\Payment;
+use App\Services\GymEntry;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -23,10 +27,18 @@ Route::prefix('admin')->name('admin.')
             'businessDate' => now(config('app.business_timezone'))->format('l, j F Y'),
             'activeMemberships' => MembershipTerm::query()->where('service_type', 'membership')->activeAt(now())->distinct()->count('member_id'),
             'pendingPayments' => Payment::query()->where('status', 'pending')->count(),
+            'todayVisits' => GymVisit::query()->where('business_date', GymEntry::reportingDate(now()))->count(),
         ]))->name('dashboard');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
         Route::resource('members', MemberController::class)->only(['index', 'show', 'update']);
         Route::post('/members/{member}/archive', [MemberController::class, 'archive'])->name('members.archive');
+        Route::post('/members/{member}/qr/replace', [MemberController::class, 'replaceQr'])->middleware('throttle:10,1,qr-admin')->name('members.qr.replace');
+        Route::post('/members/{member}/qr/revoke', [MemberController::class, 'revokeQr'])->middleware('throttle:10,1,qr-admin')->name('members.qr.revoke');
+        Route::get('/check-in', [CheckInController::class, 'index'])->name('check-in.index');
+        Route::post('/check-in/preview', [CheckInController::class, 'preview'])->middleware('throttle:60,1,entry-preview')->name('check-in.preview');
+        Route::post('/check-in', [CheckInController::class, 'store'])->middleware('throttle:30,1,entry-check-in')->name('check-in.store');
+        Route::get('/check-in/attempts', [CheckInController::class, 'attempts'])->name('check-in.attempts');
+        Route::get('/visits', [VisitController::class, 'index'])->name('visits.index');
         Route::resource('offerings', OfferingController::class)->except(['destroy']);
         Route::post('/offerings/{offering}/archive', [OfferingController::class, 'archive'])->name('offerings.archive');
         Route::put('/offerings/{offering}/rates', [OfferingController::class, 'saveRate'])->name('offerings.rates.save');

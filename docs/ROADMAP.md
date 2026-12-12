@@ -6,7 +6,7 @@
 | 02    | Authentication and Role-Based Layouts (implemented) |
 | 03    | Member and Membership Management (implemented)      |
 | 04    | Payment Verification and Receipts (implemented)     |
-| 05    | QR Check-in and Visit Tracking                      |
+| 05    | QR Check-in and Visit Tracking (implemented)        |
 | 06    | Coaches, Bookings, and Session Management           |
 | 07    | Daily Sales Reporting                               |
 | 08    | Equipment Management and Scan to Learn              |
@@ -16,7 +16,7 @@
 | 12    | Security, Testing, and Quality Assurance            |
 | 13    | Deployment and Client Handover                      |
 
-Phase 05 is next. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before enabling the workflows they affect.
+Phase 06 is next. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before enabling the workflows they affect.
 
 ## Future trainer scope
 

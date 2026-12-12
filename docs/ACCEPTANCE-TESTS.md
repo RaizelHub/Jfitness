@@ -1,5 +1,13 @@
 # Acceptance tests
 
+## Phase 05 verification executed on 2026-12-12
+
+- The Phase 04 regression baseline passed 85 tests before implementation. The complete isolated SQLite suite passed 97 Pest tests with 902 assertions. Coverage includes QR ownership and lifecycle, entitlement and privilege checks, manual lookup, payments, reporting dates, rate limiting and visit history.
+- In disposable MariaDB, two concurrent submissions of the same request produced one visit. A second race using different administrators and request IDs inside the synthetic repeat window also produced one visit.
+- Local Chromium rendered the member QR at 320 px and visit history at 390 px. Simulated camera tests covered denied permission, insecure-context guidance, camera selection, QR decoding and track release after stop, scan and navigation. The browser also verified the staff decision and manual duplicate handling. Physical webcams, USB scanners and deployed HTTPS remain unverified.
+- Applied the QR identifier, gym visit and entry attempt migration to `jfitness` on MariaDB. All twelve migrations report `Ran`. Live entry remains disabled and the new visit and attempt tables contain no records.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed.
+
 ## Phase 04 verification executed on 2026-12-12
 
 - Isolated SQLite Pest suite passed 85 tests with 706 assertions. The payment scenarios covered pending and rejected states, approval gating, initial and renewal date rules, day passes, rollback, ownership, invalid evidence, reference reuse, exact prices and business-date reconciliation.

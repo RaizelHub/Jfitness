@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 05 · 2026-12-12
+
+- Added member QR cards with encrypted display tokens, staff and owner revocation, and replacement.
+- Added local camera scanning, keyboard scanner input, member-number lookup and server-side entry decisions. Visits require approved access rules and a confirmed entitlement.
+- Added staff decision history, authorized visit counts, searchable admin visit history, and private member visit history.
+
 ## Phase 04 · 2026-12-12
 
 - Added configurable payment channels, private evidence, transaction search, cash recording and auditable manual review.

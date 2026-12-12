@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Member\MembershipController;
 use App\Http\Controllers\Member\PaymentController;
+use App\Http\Controllers\Member\QrCardController;
+use App\Http\Controllers\Member\VisitController;
 use App\Http\Controllers\Payments\EvidenceController;
 use App\Http\Controllers\Payments\ReceiptController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -13,6 +15,10 @@ Route::prefix('member')->name('member.')
         Route::get('/', fn () => to_route('member.dashboard'))->name('home');
         Route::get('/dashboard', [MembershipController::class, 'dashboard'])->name('dashboard');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+        Route::get('/qr-card', [QrCardController::class, 'show'])->name('qr-card.show');
+        Route::post('/qr-card/replace', [QrCardController::class, 'replace'])->middleware('throttle:5,1,qr-member')->name('qr-card.replace');
+        Route::post('/qr-card/revoke', [QrCardController::class, 'revoke'])->middleware('throttle:5,1,qr-member')->name('qr-card.revoke');
+        Route::get('/visits', [VisitController::class, 'index'])->name('visits.index');
         Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
         Route::get('/membership/offerings/{offering}', [MembershipController::class, 'offering'])->name('membership.offering');
         Route::post('/membership/offerings/{offering}/requests', [MembershipController::class, 'purchase'])->name('membership.purchase');

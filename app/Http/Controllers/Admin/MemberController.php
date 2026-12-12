@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\RateCategory;
 use App\Services\AdminAudit;
+use App\Services\MemberQrCards;
 use App\Services\MembershipStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -70,6 +71,7 @@ class MemberController extends Controller
         return Inertia::render('admin/members/show', [
             'member' => $member->load('user:id,name,email,email_verified_at,created_at'),
             'membershipStatus' => MembershipStatus::for($member),
+            'qrActive' => $member->qrIdentifiers()->whereNotNull('active_member_id')->exists(),
             'terms' => $member->terms()->latest('starts_at')->paginate(10, ['id', 'starts_at', 'expires_at', 'snapshot'], 'history_page'),
             'reviews' => $member->verifications()->with(['category:id,name,requires_identification', 'reviewer:id,name'])->latest()->get(),
             'audit' => DB::table('admin_audit_events')->join('users', 'users.id', '=', 'admin_audit_events.admin_id')
@@ -128,6 +130,24 @@ class MemberController extends Controller
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Member account archived.']);
+
+        return to_route('admin.members.show', $member);
+    }
+
+    public function replaceQr(Request $request, Member $member, MemberQrCards $cards): RedirectResponse
+    {
+        $cards->replace($member, $request->user());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Membership QR replaced.']);
+
+        return to_route('admin.members.show', $member);
+    }
+
+    public function revokeQr(Request $request, Member $member, MemberQrCards $cards): RedirectResponse
+    {
+        $cards->revoke($member, $request->user());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Membership QR revoked.']);
 
         return to_route('admin.members.show', $member);
     }

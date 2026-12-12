@@ -1,4 +1,5 @@
 import { Form, Link } from '@inertiajs/react';
+import QrActions from '@/components/entry/qr-actions';
 import ArchiveDialog from '@/components/membership/archive-dialog';
 import {
     CatalogBadge,
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { membershipLabels, timeLabel } from '@/lib/membership';
 import { show as reviewDetails } from '@/routes/admin/eligibility';
 import { archive, update } from '@/routes/admin/members';
+import { replace, revoke } from '@/routes/admin/members/qr';
 import type {
     DirectoryMember,
     Eligibility,
@@ -25,12 +27,14 @@ export default function MemberDetails({
     membershipStatus,
     terms,
     reviews,
+    qrActive,
     audit,
 }: {
     member: Omit<DirectoryMember, 'membership_status'>;
     membershipStatus: MembershipStatus;
     terms: PageResults<MembershipTerm>;
     reviews: Eligibility[];
+    qrActive: boolean;
     audit: {
         id: number;
         action: string;
@@ -159,6 +163,21 @@ export default function MemberDetails({
                     )}
                 </CatalogPanel>
             </div>
+            <CatalogPanel title="Membership QR">
+                <p className="mb-4 text-sm text-muted-foreground">
+                    {qrActive
+                        ? 'This member has an active QR identifier.'
+                        : 'This member has no active QR identifier.'}
+                </p>
+                <QrActions
+                    replace={
+                        !member.archived_at
+                            ? replace.form(member.id)
+                            : undefined
+                    }
+                    revoke={qrActive ? revoke.form(member.id) : undefined}
+                />
+            </CatalogPanel>
             <CatalogPanel title="Membership history">
                 <TermHistory terms={terms} />
             </CatalogPanel>

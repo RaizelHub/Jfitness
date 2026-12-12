@@ -2,7 +2,7 @@
 
 JFitness is a gym management and monitoring system for JFitness Gym in Malaybalay City, Bukidnon. It will support membership management, session tracking and daily sales reporting through a shared Laravel application with a mobile-first member portal and a desktop-oriented admin area.
 
-Phase 04 adds manual payment review, front-desk cash, transactional entitlement fulfillment and printable internal receipts to the member and admin portals.
+Phase 05 adds digital membership QR cards, front-desk entry validation and visit history to the member and admin portals.
 
 ## Technology and prerequisites
 
@@ -80,6 +80,20 @@ Use **Payment methods** to configure gym-approved channels, then check **Payment
 Confirmation is disabled by default. Enable `JFITNESS_FULFILLMENT_MODE=approved` only after JFitness confirms that the supported rules match its policy. Set `JFITNESS_FULFILLMENT_APPROVAL_REFERENCE` to the documented decision and supply the approved `JFITNESS_BUSINESS_CUTOFF` in Manila `HH:MM`. The supported rules are `start_on_confirmation` for initial purchases and day passes, `extend_from_plan_expiry` for early renewals, `restart_on_confirmation` for expired renewals and `clamp_to_last_day` for month end. The environment variable names are in `.env.example`. Other policies need an implementation change before live confirmation can be enabled.
 
 Synthetic fulfillment is restricted to `APP_ENV=testing` on an in-memory SQLite database or explicitly named disposable payment-test databases. Run the concurrent confirmation checks with `php tests/Integration/payment-concurrency.php` after migrating a fresh `jfitness_payment_test_<12 hex>` MariaDB or MySQL schema and setting `JFITNESS_FULFILLMENT_MODE=synthetic` and a fictional `JFITNESS_BUSINESS_CUTOFF`. The harness refuses to run against `jfitness`.
+
+## QR check-in
+
+Members open **QR card** from the bottom navigation. Staff open **Check-in**, start the camera or submit a member number or keyboard-mode USB scanner input, then compare the displayed identity before selecting **Check entry**. Camera use requires browser permission and an HTTPS or trusted localhost context. For devices connecting over the gym network, serve the app over HTTPS. [Browser camera requirements](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+
+Entry stays disabled until authorized operators set `JFITNESS_ENTRY_MODE=approved`, `JFITNESS_ENTRY_APPROVAL_REFERENCE`, and `JFITNESS_ENTRY_REPEAT_SECONDS` to the gym’s approved duplicate window. Set `JFITNESS_ENTRY_RULES` to a JSON array matching the applicable offering IDs and exact historical privilege text. A fictional weekday rule looks like this.
+
+```dotenv
+JFITNESS_ENTRY_RULES='[{"offering_id":42,"service_type":"membership","privileges":"Fictional staffed access","windows":[{"days":[1,2,3,4,5],"opens":"06:00","closes":"22:00"}]}]'
+```
+
+Days run from Monday `1` through Sunday `7` in Manila. A rule selects either approved `windows` or `"all_day":true`. Windows include opening and exclude closing. Use `24:00` for the end of a day and a second window for access after midnight. The example is synthetic. Confirm the actual privileges, hours, repeat-visit window and front-desk identity procedure with JFitness before enabling entry.
+
+For a concurrency check, use the same disposable MariaDB setup as the payment harness. Also set `JFITNESS_ENTRY_MODE=synthetic` and a fictional repeat window such as 30 seconds, then run `php tests/Integration/entry-concurrency.php`. The entry harness sets fictional access rules for its fixtures and refuses to use the `jfitness` schema.
 
 ## Run and verify
 
