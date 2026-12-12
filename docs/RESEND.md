@@ -4,6 +4,8 @@ JFitness uses the official Resend PHP SDK with published templates. Keep credent
 
 ## Configuration and event map
 
+Use the [Resend dashboard migration guide](BRANDING.md#resend-dashboard-migration) when applying the official gym branding to the existing templates.
+
 Set `MAIL_MAILER=resend`, `MAIL_FROM_NAME=JFitness`, `MAIL_FROM_ADDRESS`, and `RESEND_API_KEY`. Use the twelve template variables in `.env.example`. Keep the template subjects in Resend. Variable keys are case-sensitive. All values are strings except `EXPIRY_MINUTES` and `DAYS_REMAINING`, which are integers.
 
 | Configuration suffix   | Dispatch source                                             | Variables                                                                                                                                                              |

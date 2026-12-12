@@ -7,3 +7,4 @@
 - Use synthetic development records. Keep credentials, production data and verification codes out of Git and artifacts. Keep private evidence outside the public web root.
 - Use the Supabase PostgreSQL session pooler and private `jfitness` schema for the app. Preserve the archived source database and avoid destructive migration commands on managed data. The automated suite uses a separate disposable loopback PostgreSQL database.
 - Build assets before running HTTP tests. Run PHP tests and Pint, TypeScript, ESLint and the frontend build before committing.
+- Use the official JFitness artwork in `public/brand`, the orange and neutral design tokens, and the [branding guide](docs/BRANDING.md). Label generated gym imagery as illustrative. Keep website and email claims aligned with verified features and gym information.

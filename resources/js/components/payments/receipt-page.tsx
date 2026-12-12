@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Printer } from 'lucide-react';
+import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
 import { dateLabel, offeringType, pesos, timeLabel } from '@/lib/membership';
 import { index as adminReceipts } from '@/routes/admin/receipts';
@@ -7,7 +8,7 @@ import { index as memberReceipts } from '@/routes/member/receipts';
 import type { Receipt } from '@/types/payments';
 
 export default function ReceiptPage({ receipt }: { receipt: Receipt }) {
-    const { auth, name } = usePage().props;
+    const { auth } = usePage().props;
     const {
         member,
         offering,
@@ -41,8 +42,8 @@ export default function ReceiptPage({ receipt }: { receipt: Receipt }) {
             >
                 <header className="flex flex-wrap justify-between gap-5 border-b pb-6">
                     <div>
-                        <p className="font-semibold">{name}</p>
-                        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+                        <AppLogo className="h-20 print:[print-color-adjust:exact]" />
+                        <h1 className="mt-4 text-3xl font-semibold tracking-tight">
                             Payment receipt
                         </h1>
                         <p className="mt-2 font-mono text-sm">

@@ -1,15 +1,14 @@
-import { usePage } from '@inertiajs/react';
+import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
 export default function AppLogoIcon({ className }: { className?: string }) {
-    const { brandMark } = usePage().props;
-
     return (
-        <span
-            aria-hidden="true"
-            className={cn('font-bold tracking-tight', className)}
-        >
-            {brandMark}
-        </span>
+        <img
+            src={brand.assets.mark}
+            alt=""
+            width={256}
+            height={203}
+            className={cn('size-8 shrink-0 bg-black object-contain', className)}
+        />
     );
 }

@@ -15,6 +15,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import AppLogoIcon from '@/components/app-logo-icon';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -52,19 +53,24 @@ const mainNavItems: NavItem[] = [
 export function AppSidebar() {
     return (
         <Sidebar collapsible="icon">
-            <SidebarHeader className="border-b border-sidebar-border p-2">
+            <SidebarHeader className="border-b border-sidebar-border bg-black p-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
                             tooltip="Admin dashboard"
+                            className="h-15 hover:bg-black"
                             asChild
                         >
                             <Link
                                 href={dashboard()}
                                 aria-label="Admin dashboard"
                             >
-                                <AppLogo className="group-data-[collapsible=icon]:gap-0" />
+                                <AppLogo className="h-13 group-data-[collapsible=icon]:hidden" />
+                                <span className="font-display text-lg leading-none font-extrabold tracking-widest uppercase group-data-[collapsible=icon]:hidden">
+                                    Admin
+                                </span>
+                                <AppLogoIcon className="hidden size-8 group-data-[collapsible=icon]:block" />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

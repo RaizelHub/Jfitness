@@ -17,7 +17,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
     return (
         <AppShell>
             <AppSidebar />
-            <AppContent className="min-w-0">
+            <AppContent data-admin="" className="min-w-0">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 <div className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
                     {children}

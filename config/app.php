@@ -15,8 +15,6 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'brand_mark' => env('APP_BRAND_MARK', 'JF'),
-
     /*
     |--------------------------------------------------------------------------
     | Application Environment

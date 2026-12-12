@@ -16,13 +16,16 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>{label}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[0.65rem] font-bold tracking-widest text-panel-muted uppercase">
+                {label}
+            </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
                             isActive={isCurrentOrParentUrl(item.href)}
+                            className="data-[active=true]:bg-brand data-[active=true]:text-brand-foreground"
                             tooltip={{ children: item.title }}
                         >
                             <Link

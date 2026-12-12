@@ -22,18 +22,21 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #f7f6f4;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #0d0d0d;
             }
         </style>
 
-        <meta name="theme-color" content="#171717">
+        <meta name="theme-color" content="#0d0d0d">
+        <meta property="og:site_name" content="JFitness Gym">
+        <meta property="og:image" content="{{ asset('brand/logo-original.png') }}">
+        <meta property="og:image:alt" content="Official JFitness Gym logo">
         <link rel="manifest" href="/manifest.webmanifest">
-        <link rel="icon" href="/icons/jfitness-192.png" type="image/png" sizes="192x192">
-        <link rel="apple-touch-icon" href="/icons/jfitness-192.png">
+        <link rel="icon" href="/brand/favicon.png" type="image/png" sizes="64x64">
+        <link rel="apple-touch-icon" href="/brand/app-icon-192.png">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
@@ -43,5 +46,9 @@
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+        <div class="app-loading pointer-events-none fixed inset-0 grid place-items-center bg-[#0d0d0d]" role="status">
+            <img src="/brand/logo.webp" alt="" width="182" height="174" class="h-auto w-24">
+            <span class="sr-only">Loading JFitness Gym</span>
+        </div>
     </body>
 </html>

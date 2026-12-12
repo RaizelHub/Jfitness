@@ -35,8 +35,15 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 value={email}
                                 className="mt-1 block w-full"
                                 readOnly
+                                aria-invalid={Boolean(errors.email)}
+                                aria-describedby={
+                                    errors.email
+                                        ? 'reset-email-error'
+                                        : undefined
+                                }
                             />
                             <InputError
+                                id="reset-email-error"
                                 message={errors.email}
                                 className="mt-2"
                             />
@@ -53,8 +60,17 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 required
                                 placeholder="Password"
                                 passwordrules={passwordRules}
+                                aria-invalid={Boolean(errors.password)}
+                                aria-describedby={
+                                    errors.password
+                                        ? 'reset-password-error'
+                                        : undefined
+                                }
                             />
-                            <InputError message={errors.password} />
+                            <InputError
+                                id="reset-password-error"
+                                message={errors.password}
+                            />
                         </div>
 
                         <div className="grid gap-2">
@@ -69,8 +85,17 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 placeholder="Confirm password"
                                 required
                                 passwordrules={passwordRules}
+                                aria-invalid={Boolean(
+                                    errors.password_confirmation,
+                                )}
+                                aria-describedby={
+                                    errors.password_confirmation
+                                        ? 'reset-confirmation-error'
+                                        : undefined
+                                }
                             />
                             <InputError
+                                id="reset-confirmation-error"
                                 message={errors.password_confirmation}
                                 className="mt-2"
                             />

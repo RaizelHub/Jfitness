@@ -80,6 +80,10 @@ Live package purchases, activation and reservation require the gym's approved tr
 
 Booking confirmations and cancellations queue Resend emails after commit. The Resend runbook covers transactional templates, the dedicated queues, password recovery and signed delivery updates. Scheduled reminders remain future work. [Resend operations](docs/RESEND.md)
 
+## Frontend branding
+
+The public site, account screens and admin shell use the official JFitness artwork. See the [branding guide](docs/BRANDING.md) for asset sources, the Android download configuration and the Resend dashboard rollout.
+
 ## Run and verify
 
 Run `php artisan serve` and `npm.cmd run dev` in separate PowerShell windows, then open `http://localhost:8000`. `npm.cmd run build` followed by `php artisan serve` also works with compiled assets. Run `php artisan queue:work` in a separate terminal when exercising features that enqueue jobs.

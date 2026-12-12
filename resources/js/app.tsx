@@ -7,6 +7,7 @@ import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import MemberLayout from '@/layouts/member-layout';
+import { brand } from '@/lib/brand';
 
 const appName = import.meta.env.VITE_APP_NAME || 'JFitness';
 
@@ -38,7 +39,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: brand.color.orange,
     },
 });
 

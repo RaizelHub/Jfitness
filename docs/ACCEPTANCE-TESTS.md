@@ -1,5 +1,11 @@
 # Acceptance tests
 
+## Phase 06B.4 verification executed on 2026-12-12
+
+- The full isolated PostgreSQL suite passed 135 Pest tests with 1,381 assertions. New coverage checks published gym access offerings, availability, the public data fields and the HTTPS requirement for Android release links.
+- Chrome inspected the landing and public authentication pages at 320, 390, 768 and 1440 px. It exercised keyboard skip navigation, the mobile menu, desktop collapse, member search and archive confirmation cancellation. At 390 px it verified the sign-in error, generic recovery confirmation and OTP form. It inspected representative admin modules and the branded receipt print view at 390 and 1440 px. The final run recorded zero browser or console errors. Browser fixtures used disposable PostgreSQL.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed. The Android download and revised Resend dashboard artwork are pending their respective release and approval.
+
 ## Phase 06B.2 verification executed on 2026-12-12
 
 - All 12 locally configured template IDs passed dry-run validation. The read-only Resend metadata checks were denied by the sending-only key. Published variable definitions, inbox delivery and deployed webhook delivery remain unverified. No test email was sent in this phase.

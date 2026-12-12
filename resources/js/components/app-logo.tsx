@@ -1,24 +1,17 @@
-import { usePage } from '@inertiajs/react';
-
-import AppLogoIcon from '@/components/app-logo-icon';
+import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
 export default function AppLogo({ className }: { className?: string }) {
-    const { name } = usePage().props;
-
     return (
-        <span
+        <img
+            src={brand.assets.logo}
+            alt={brand.name}
+            width={182}
+            height={174}
             className={cn(
-                'inline-flex min-w-0 items-center gap-2.5',
+                'h-11 w-auto shrink-0 bg-black object-contain',
                 className,
             )}
-        >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand text-brand-foreground">
-                <AppLogoIcon className="text-sm" />
-            </span>
-            <span className="truncate text-base leading-tight font-semibold tracking-tight">
-                {name}
-            </span>
-        </span>
+        />
     );
 }
