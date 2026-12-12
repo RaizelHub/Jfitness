@@ -37,15 +37,6 @@ const navigation = [
     ['Contact', 'contact'],
 ];
 
-const posterRates = [
-    ['Yearly Membership', '₱200'],
-    ['Monthly', '₱500'],
-    ['Non-Member, 1st and 2nd payment', '₱600'],
-    ['Regular Session', '₱60'],
-    ['College', '₱50'],
-    ['High School', '₱40'],
-];
-
 const available = [
     {
         icon: CreditCard,
@@ -225,9 +216,11 @@ function PublicNavigation({
 }
 
 export default function Welcome({
+    posterRates,
     offerings,
     androidRelease,
 }: {
+    posterRates: { name: string; amount_cents: number }[];
     offerings: PublicOffering[];
     androidRelease: AndroidRelease | null;
 }) {
@@ -359,10 +352,15 @@ export default function Welcome({
                         </div>
                         <div className="min-w-0">
                             <dl className="divide-y border-y">
-                                {posterRates.map(([name, rate]) => (
+                                {posterRates.map(({ name, amount_cents }) => (
                                     <div key={name} className="site-rate">
                                         <dt>{name}</dt>
-                                        <dd>{rate}</dd>
+                                        <dd>
+                                            {pesos(amount_cents).replace(
+                                                /\.00$/,
+                                                '',
+                                            )}
+                                        </dd>
                                     </div>
                                 ))}
                             </dl>

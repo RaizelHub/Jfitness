@@ -12,7 +12,9 @@
 | 06B   | Email Configuration and Notifications                 |
 | 06B.1 | Resend Verification and Welcome Templates             |
 | 06B.2 | Transactional Resend Email Workflows                  |
+| 06B.3 | No implementation or acceptance record in the repo    |
 | 06B.4 | Official Gym Branding and Frontend Redesign           |
+| 06C   | Versioned Member REST API                             |
 | 07    | Daily Sales Reporting                                 |
 | 08    | Equipment Management and Scan to Learn                |
 | 09    | Equipment Issue Reporting and Maintenance             |

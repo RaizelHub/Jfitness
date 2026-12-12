@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use SensitiveParameter;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ContactVerification
@@ -72,15 +73,15 @@ class ContactVerification
         return true;
     }
 
-    public function verify(User $account, string $code): bool
+    public function verify(User $account, #[SensitiveParameter] string $code, bool $acceptPreviouslyVerified = true): bool
     {
-        $verified = DB::transaction(function () use ($account, $code): ?User {
+        $verified = DB::transaction(function () use ($account, $code, $acceptPreviouslyVerified): ?User {
             $user = User::query()->lockForUpdate()->findOrFail($account->id);
             $challenge = DB::table('contact_verifications')->where('user_id', $user->id);
             $current = $challenge->first();
 
             if ($user->hasVerifiedEmail()) {
-                return $user;
+                return $acceptPreviouslyVerified ? $user : null;
             }
 
             if ($current === null || $current->attempts >= self::MAX_ATTEMPTS || now()->gte(Date::parse($current->expires_at))) {

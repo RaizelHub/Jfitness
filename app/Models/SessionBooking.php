@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $scheduled_session_id
  * @property int $member_prepaid_package_id
  * @property string $status
+ * @property CarbonImmutable|null $cancelled_at
  * @property-read Member $member
  * @property-read ScheduledSession $session
  * @property-read MemberPrepaidPackage $package

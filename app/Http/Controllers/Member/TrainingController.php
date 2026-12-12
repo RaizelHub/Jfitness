@@ -123,10 +123,6 @@ class TrainingController extends Controller
     /** @return Builder<ScheduledSession> */
     private function availableSessions(): Builder
     {
-        return ScheduledSession::query()->whereNull('cancelled_at')->where('open', true)->where('starts_at', '>', now())
-            ->whereHas('coach', fn ($coach) => $coach->where('active', true))
-            ->whereHas('service', fn ($service) => $service->where('active', true))
-            ->with(['coach:id,name', 'service:id,name,kind'])
-            ->withCount(['bookings as occupied' => fn ($query) => $query->where('status', '!=', 'cancelled')]);
+        return ScheduledSession::query()->availableToMembers(now())->with(['coach:id,name', 'service:id,name,kind']);
     }
 }

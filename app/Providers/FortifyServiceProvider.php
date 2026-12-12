@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Middleware\SerializePasswordReset;
 use App\Http\Responses\PasswordRecoveryFailed;
 use App\Http\Responses\PasswordRecoveryRequested;
 use App\Http\Responses\PortalLoginResponse;
@@ -54,6 +55,9 @@ class FortifyServiceProvider extends ServiceProvider
                 foreach (Route::getRoutes()->getRoutes() as $route) {
                     if (in_array($route->getName(), ['password.email', 'password.update'], true)) {
                         $route->middleware('throttle:password-recovery');
+                    }
+                    if ($route->getName() === 'password.update') {
+                        $route->middleware(SerializePasswordReset::class);
                     }
                 }
             }
@@ -142,5 +146,17 @@ class FortifyServiceProvider extends ServiceProvider
             ];
         });
         RateLimiter::for('resend-contact', fn (Request $request) => Limit::perHour(5)->by($request->user()?->id));
+
+        RateLimiter::for('mobile-identity', function (Request $request): array {
+            $email = $request->input('email');
+            $address = hash('sha256', is_string($email) ? Str::lower(trim($email)) : '');
+            $ip = (string) $request->ip();
+
+            return [
+                Limit::perMinute(20)->by('ip:'.$ip),
+                Limit::perMinute(5)->by('identity:'.$address.'|'.$ip),
+                Limit::perHour(30)->by('account:'.$address),
+            ];
+        });
     }
 }

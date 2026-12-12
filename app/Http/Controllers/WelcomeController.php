@@ -12,6 +12,7 @@ class WelcomeController extends Controller
     public function __invoke(): Response
     {
         return Inertia::render('welcome', [
+            'posterRates' => config('jfitness.gym_rates'),
             'offerings' => fn () => ServiceOffering::query()
                 ->gymAccess()->available(OfferingPricing::businessDate())
                 ->orderBy('name')->orderBy('id')->get(['id', 'name', 'base_price_cents']),

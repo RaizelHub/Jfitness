@@ -8,7 +8,7 @@ The planned native member app uses React Native, Expo and TypeScript with Larave
 
 ## Technology and prerequisites
 
-- PHP 8.5, Composer 2 and Git. Enable `pdo_pgsql`, `curl`, `dom`, `fileinfo`, `intl`, `mbstring`, `openssl` and XML support. Composer uses the `zip` extension or a supported archive extractor. The optional `pgsql` extension supports native PostgreSQL tooling in PHP.
+- PHP 8.5, Composer 2 and Git. Enable `pdo_pgsql`, `curl`, `dom`, `fileinfo`, `intl`, `mbstring`, `openssl` and XML support including xmlwriter for QR images. Composer uses the `zip` extension or a supported archive extractor. The optional `pgsql` extension supports native PostgreSQL tooling in PHP.
 - Node.js 26 and npm. The interface uses React 19, TypeScript, Inertia 3, Tailwind CSS 4 and shadcn/ui, built with Vite through Vite+. The backend uses Laravel 13 and Pest 4.
 - A Supabase project for the app and a separate PostgreSQL instance for disposable tests. Laravel has its own development HTTP server.
 
@@ -83,6 +83,10 @@ Booking confirmations and cancellations queue Resend emails after commit. The Re
 ## Frontend branding
 
 The public site, account screens and admin shell use the official JFitness artwork. See the [branding guide](docs/BRANDING.md) for asset sources, the Android download configuration and the Resend dashboard rollout.
+
+## Mobile REST API
+
+The upcoming Android client uses the versioned Laravel API and Sanctum. See the [API contract](docs/mobile-api.md) for endpoint examples, disposable local-device setup, and the Postman collection.
 
 ## Run and verify
 

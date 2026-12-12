@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
 use SensitiveParameter;
 
 /**
@@ -40,7 +41,7 @@ use SensitiveParameter;
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     protected $attributes = ['role' => UserRole::Member->value];
 
@@ -49,6 +50,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         static::created(function (User $user): void {
             if ($user->role === UserRole::Member) {
                 Member::provision($user);
+            }
+        });
+
+        static::updated(function (User $user): void {
+            if ($user->wasChanged(['password', 'email', 'role', 'two_factor_secret', 'two_factor_confirmed_at'])) {
+                $user->tokens()->delete();
             }
         });
     }

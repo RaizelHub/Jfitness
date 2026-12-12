@@ -1,5 +1,12 @@
 # Acceptance tests
 
+## Phase 06C verification executed on 2026-12-13
+
+- The full Laravel suite passed 145 tests with 1,610 assertions on disposable PostgreSQL. The ten new mobile feature tests exercise bearer scope and expiry, OTP use and expiry, recovery, account restrictions, current prices, private proofs, ownership, authenticated QR images, and booking and attendance rules. The suite also exercised existing admin payment and attendance actions.
+- The payment and training concurrency harnesses confirmed single purchase and renewal receipts and terms, single prepaid activation, one reservation for the final slot, one hold for the final credit, and one deduction for repeat attendance.
+- The production frontend build, TypeScript, ESLint, Vite+ checks, Pint, PHPStan and Laravel route caching passed. The Postman collection matches all 33 registered routes.
+- All 12 Resend template configurations passed local dry runs. The secure reset sender and webhook signing secret are unconfigured, and live delivery remains unverified. There is no Phase 06B.3 implementation or acceptance record in the repository. The token migration was exercised only on disposable PostgreSQL.
+
 ## Phase 06B.4 verification executed on 2026-12-12
 
 - The full isolated PostgreSQL suite passed 135 Pest tests with 1,381 assertions. New coverage checks published gym access offerings, availability, the public data fields and the HTTPS requirement for Android release links.
