@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
+ * @property int $member_id
  * @property int $service_offering_id
  * @property string $service_type
  * @property CarbonImmutable $starts_at
@@ -27,6 +28,16 @@ class MembershipTerm extends Model
     public function scopeActiveAt(Builder $query, \DateTimeInterface $at): void
     {
         $query->where('starts_at', '<=', $at)->where('expires_at', '>', $at);
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeConfirmedAccess(Builder $query): void
+    {
+        $query->whereHas('purchase', fn ($purchase) => $purchase->where('status', 'paid'))
+            ->whereHas('receipt', fn ($receipt) => $receipt
+                ->whereColumn('receipts.purchase_request_id', 'membership_terms.purchase_request_id')
+                ->whereHas('payment', fn ($payment) => $payment->where('status', 'confirmed')
+                    ->whereColumn('payments.purchase_request_id', 'receipts.purchase_request_id')));
     }
 
     /** @return BelongsTo<PurchaseRequest, $this> */

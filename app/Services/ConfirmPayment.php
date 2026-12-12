@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\UserRole;
+use App\Events\PaymentReviewed;
 use App\Models\Member;
 use App\Models\MembershipTerm;
 use App\Models\Payment;
@@ -95,6 +96,7 @@ class ConfirmPayment
             $record->forceFill(['status' => 'confirmed', 'verified_by' => $admin->id, 'verified_at' => $confirmedAt])->save();
             $purchase->forceFill(['status' => 'paid'])->save();
             PaymentHistory::record($record, $admin);
+            event(new PaymentReviewed($record->id));
 
             return $receipt;
         }, attempts: 3);
@@ -116,6 +118,7 @@ class ConfirmPayment
                 'rejection_reason' => $reason,
             ])->save();
             PaymentHistory::record($record, $admin, $reason);
+            event(new PaymentReviewed($record->id));
         }, attempts: 3);
     }
 

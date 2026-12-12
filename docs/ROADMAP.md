@@ -11,15 +11,16 @@
 | 06    | Coaches, Bookings, and Session Tracking (implemented) |
 | 06B   | Email Configuration and Notifications                 |
 | 06B.1 | Resend Verification and Welcome Templates             |
+| 06B.2 | Transactional Resend Email Workflows                  |
 | 07    | Daily Sales Reporting                                 |
 | 08    | Equipment Management and Scan to Learn                |
 | 09    | Equipment Issue Reporting and Maintenance             |
 | 10    | Gym Visit Planner                                     |
-| 11    | PWA and Notifications                                 |
+| 11    | React Native Member App and Notifications             |
 | 12    | Security, Testing, and Quality Assurance              |
 | 13    | Deployment and Client Handover                        |
 
-Phase 06B.1 implements the authentication templates. Published metadata confirmation and live email testing remain open. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before enabling the workflows they affect.
+Phase 06B.2 adds transactional email workflows and prepares reminder entry points. Automated scheduling and the React Native member app are future work. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before enabling the workflows they affect.
 
 ## Future trainer scope
 

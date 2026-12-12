@@ -19,13 +19,15 @@ class ContactVerification
 
     private const MAX_ATTEMPTS = 5;
 
-    public function __construct(private readonly ResendTemplateMail $mail) {}
+    public function __construct(private readonly TransactionalEmails $emails) {}
 
     public function send(User $account): bool
     {
         $mailer = config('contact.verification_mailer') ?: config('mail.default');
 
-        if (app()->isProduction() && in_array(config('mail.mailers.'.$mailer.'.transport'), ['log', 'array'], true)) {
+        $transport = config('mail.mailers.'.$mailer.'.transport');
+        $direct = ['resend', 'smtp', 'sendmail', 'ses', 'ses-v2', 'postmark', 'mailgun'];
+        if (! in_array($transport, $direct, true) && ! ($transport === 'array' && app()->environment(['local', 'testing']))) {
             return false;
         }
 
@@ -56,7 +58,7 @@ class ContactVerification
         }
 
         if (ResendTemplateMail::usesResend($mailer)) {
-            return $this->mail->verification($recipient->email, $recipient->name, $code, self::EXPIRY_MINUTES)['id'] !== null;
+            return $this->emails->verification($recipient, $code, self::EXPIRY_MINUTES);
         }
 
         try {

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\PasswordRecoveryFailed;
+use App\Http\Responses\PasswordRecoveryRequested;
 use App\Http\Responses\PortalLoginResponse;
 use App\Http\Responses\PortalLogoutResponse;
 use Illuminate\Auth\Events\Login;
@@ -11,12 +13,16 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\LogoutResponse;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -29,6 +35,9 @@ class FortifyServiceProvider extends ServiceProvider
     {
         $this->app->singleton(LoginResponse::class, PortalLoginResponse::class);
         $this->app->singleton(LogoutResponse::class, PortalLogoutResponse::class);
+        $this->app->bind(SuccessfulPasswordResetLinkRequestResponse::class, PasswordRecoveryRequested::class);
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, PasswordRecoveryRequested::class);
+        $this->app->bind(FailedPasswordResetResponse::class, PasswordRecoveryFailed::class);
     }
 
     /**
@@ -39,6 +48,16 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+
+        $this->app->booted(function (): void {
+            if (! $this->app->routesAreCached()) {
+                foreach (Route::getRoutes()->getRoutes() as $route) {
+                    if (in_array($route->getName(), ['password.email', 'password.update'], true)) {
+                        $route->middleware('throttle:password-recovery');
+                    }
+                }
+            }
+        });
 
         Event::listen(Login::class, function (): void {
             if (request()->hasSession()) {
@@ -66,11 +85,17 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
+        Fortify::resetPasswordView(function (Request $request) {
+            $response = Inertia::render('auth/reset-password', [
+                'email' => $request->email,
+                'token' => $request->route('token'),
+                'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            ])->toResponse($request);
+            $response->headers->set('Referrer-Policy', 'no-referrer');
+            $response->headers->set('Cache-Control', 'private, no-store');
+
+            return $response;
+        });
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
             'status' => $request->session()->get('status'),
@@ -108,6 +133,14 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('verify-contact', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id));
+        RateLimiter::for('password-recovery', function (Request $request): array {
+            $email = $request->input(Fortify::email());
+
+            return [
+                Limit::perMinute(6)->by('ip|'.$request->ip()),
+                Limit::perHour(12)->by('email|'.hash('sha256', is_string($email) ? Str::lower(trim($email)) : '')),
+            ];
+        });
         RateLimiter::for('resend-contact', fn (Request $request) => Limit::perHour(5)->by($request->user()?->id));
     }
 }

@@ -1,6 +1,7 @@
 # Working on JFitness
 
 - Use the existing Laravel, Fortify, Inertia, React, TypeScript, Tailwind and shadcn/ui stack. Run business rules and authorization on the server.
+- Keep the web admin in Inertia. The planned member mobile app uses React Native, Expo and TypeScript with a Laravel REST API. Keep shared notification and business services independent of web controllers. The existing member web portal remains available during the transition.
 - Follow `docs/ROADMAP.md` and `docs/REQUIREMENTS.md` for phase boundaries. Keep routes role-scoped and protect record access with policies.
 - Store timestamps in UTC and use `Asia/Manila` for business dates. Use exact arithmetic and transactional writes for financial features.
 - Use synthetic development records. Keep credentials, production data and verification codes out of Git and artifacts. Keep private evidence outside the public web root.

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use App\Services\ContactVerification;
+use App\Services\ResendTemplateMail;
+use App\Services\TransactionalEmails;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use SensitiveParameter;
 
 /**
  * @property int $id
@@ -59,6 +62,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function sendEmailVerificationNotification(): void
     {
         app(ContactVerification::class)->send($this);
+    }
+
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
+    {
+        if (ResendTemplateMail::usesResend(config('mail.default'))) {
+            app(TransactionalEmails::class)->reset($this, $token);
+        } elseif (app()->environment(['local', 'testing']) && config('mail.default') === 'array') {
+            parent::sendPasswordResetNotification($token);
+        }
     }
 
     /**

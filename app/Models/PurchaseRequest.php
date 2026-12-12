@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $purpose
  * @property string $status
  * @property int $total_cents
+ * @property int $base_price_cents
  * @property array<string, mixed> $snapshot
  * @property-read Member $member
  */

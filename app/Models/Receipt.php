@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
  * @property int $payment_id
+ * @property int $purchase_request_id
+ * @property int|null $membership_term_id
+ * @property CarbonImmutable $confirmed_at
  * @property string $number
  * @property int $amount_cents
  * @property array<string, mixed> $snapshot

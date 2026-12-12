@@ -4,6 +4,8 @@ JFitness is a gym management and monitoring system for JFitness Gym in Malaybala
 
 JFitness uses Supabase PostgreSQL for the member and admin portals, including payments, membership QR cards and visit history.
 
+The planned native member app uses React Native, Expo and TypeScript with Laravel REST endpoints. The current web member portal and Inertia admin dashboard remain available.
+
 ## Technology and prerequisites
 
 - PHP 8.5, Composer 2 and Git. Enable `pdo_pgsql`, `curl`, `dom`, `fileinfo`, `intl`, `mbstring`, `openssl` and XML support. Composer uses the `zip` extension or a supported archive extractor. The optional `pgsql` extension supports native PostgreSQL tooling in PHP.
@@ -76,7 +78,7 @@ Open **Training calendar** in the admin sidebar to configure services, coach pro
 
 Live package purchases, activation and reservation require the gym's approved training policy and an approved payment setup for purchases. To enable the supported training policy, set `JFITNESS_TRAINING_MODE=approved`, supply `JFITNESS_TRAINING_APPROVAL_REFERENCE`, and set `JFITNESS_TRAINING_VALIDITY_RULE=confirmation_to_expiry_by_session_start` if the gym approves that rule. An active member's package starts at payment confirmation. An eligible session must start before it expires, and monthly validity clamps to the last valid Manila calendar day when needed. An approved cancellation cutoff can be set in whole minutes with `JFITNESS_TRAINING_CANCELLATION_MINUTES`. The approved missed-session option `JFITNESS_TRAINING_MISSED_RULE=record_only` releases the hold after staff record the outcome and keeps the remaining balance. Refunds, credit reinstatement, cancellation of sessions with bookings and other exceptions require a further client decision.
 
-Phase 06 prepares after-commit events for bookings, cancellations, reminders, attendance and package activation. Email delivery and reminder scheduling are part of Phase 06B.
+Booking confirmations and cancellations queue Resend emails after commit. The Resend runbook covers transactional templates, the dedicated queues, password recovery and signed delivery updates. Scheduled reminders remain future work. [Resend operations](docs/RESEND.md)
 
 ## Run and verify
 

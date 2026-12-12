@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 06B.2 · 2026-12-12
+
+- Connected transactional Resend templates to Fortify, payment reviews and booking events. Prepared activation and reminder entry points for future scheduling.
+- Added a PostgreSQL email delivery ledger, dedicated database queues, controlled retries and signed Resend delivery updates.
+- Documented the planned React Native member app and the requirements for secure password recovery.
+
 ## Phase 06B.1 · 2026-12-12
 
 - Connected contact verification and post-verification member welcome emails to published Resend templates.

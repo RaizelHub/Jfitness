@@ -1,5 +1,13 @@
 # Acceptance tests
 
+## Phase 06B.2 verification executed on 2026-12-12
+
+- All 12 locally configured template IDs passed dry-run validation. The read-only Resend metadata checks were denied by the sending-only key. Published variable definitions, inbox delivery and deployed webhook delivery remain unverified. No test email was sent in this phase.
+- The isolated PostgreSQL suite passed 133 Pest tests with 1,349 assertions. The suite checked all twelve SDK payloads, payment and booking event triggers, receipt amounts, renewal coverage, one-time password reset links, rate limits, queue retries, signed webhook updates and preservation of business records after email failure.
+- A Laravel database queue worker consumed an isolated job with the Resend transport mocked. API acceptance produced an `accepted` row. A signed webhook test independently recorded `delivered`.
+- Supabase applied the additive email delivery migration. All 15 migrations are applied and the private application's runtime role has the intended privileges. The live email queues and ledger were empty when checked. No live worker was started. The secure reset sender and webhook signing secret remain unconfigured.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed.
+
 ## Phase 06B.1 verification executed on 2026-12-12
 
 - Confirmed the effective Resend mailer, onboarding sender, sender name, API key presence, and both template ID formats. Cleared the config cache and verified the official PHP SDK at version 1.20.0.

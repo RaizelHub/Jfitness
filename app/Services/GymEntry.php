@@ -193,12 +193,7 @@ class GymEntry
     /** @return HasMany<MembershipTerm, Member> */
     private static function confirmedTerms(Member $member): HasMany
     {
-        return $member->entitlements()
-            ->whereHas('purchase', fn ($purchase) => $purchase->where('status', 'paid'))
-            ->whereHas('receipt', fn ($receipt) => $receipt
-                ->whereColumn('receipts.purchase_request_id', 'membership_terms.purchase_request_id')
-                ->whereHas('payment', fn ($payment) => $payment->where('status', 'confirmed')
-                    ->whereColumn('payments.purchase_request_id', 'receipts.purchase_request_id')));
+        return $member->entitlements()->confirmedAccess();
     }
 
     /** @return array<string, mixed>|null */

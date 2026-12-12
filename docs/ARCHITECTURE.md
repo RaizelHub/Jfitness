@@ -51,9 +51,13 @@ Laravel's `local` disk points to `storage/app/private`, outside the public web r
 - `FulfillmentPolicy` blocks confirmation when live decisions are unconfigured. The synthetic mode works only on isolated testing databases. Confirmation stores the policy reference internally and records UTC times and a Manila business date. Receipts are internal payment acknowledgments, with their own snapshot and printable view.
 - Payment evidence uses a dedicated private disk. Laravel validates raster MIME type, dimensions and size. The viewer checks payment ownership or the Gym Admin role, serves the content with restrictive headers, and leaves the storage path out of frontend props. Payment and receipt pages request no-store responses and use encrypted Inertia history.
 
-## PWA
+## Member mobile application
 
-The web manifest starts at `/member` and provides standalone mode and app icons. Authentication and verification still run on launch. Phase 11 will implement a scoped service worker and minimize offline data. Keep authenticated responses, receipts and evidence out of caches. Evaluate any offline membership QR design for expiration and clearing on logout or account change. A scanner must contact Laravel to authorize entry. Validate installation, camera access and any service worker on physical devices over HTTPS. Loopback is suitable for supported desktop development scenarios. [MDN PWA installation requirements](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)
+Phase 11 will use React Native, Expo and TypeScript for the member app. Laravel will expose REST endpoints over its existing authorization and business services. The admin dashboard and current web member portal use Inertia. The mobile client will be able to use verified App Links or Universal Links with the current secure web route as a fallback for password reset. Evaluate offline QR display and clearing on logout or account change separately. A scanner must contact Laravel to authorize entry.
+
+## Transactional email
+
+The shared Resend service accepts typed template variables from persisted events. OTP delivery remains synchronous. Business notifications are queued after commit, using a unique event key and a PostgreSQL delivery record. A job carries only the delivery ID. Signed Resend webhooks record delivery outcomes separately from the send API response. Reminder eligibility and delivery services can be called by a future scheduler or backend API. [Resend configuration and queue operations](RESEND.md)
 
 ## Coaches, training and attendance
 
@@ -61,7 +65,7 @@ The web manifest starts at `/member` and provides standalone mode and app icons.
 - An existing service offering carries the package price and validity length. The purchase snapshot holds credits and eligible training services. Manual confirmation locks the same member, purchase and payment rows as gym memberships. It atomically creates one prepaid balance and one receipt. A receipt references either a membership term or a prepaid balance. Uniqueness protects retries and payment races.
 - Reservation locks the member and session before checking capacity and selecting the earliest-expiring eligible package with usable credit. One reserved booking holds a slot and one credit. Separately, an attendance outcome can deduct the credit and write a balance-before/balance-after ledger entry within the same transaction. The database constrains balances, outcomes and noncancelled bookings. Cancelled reservations release their holds and preserve their history. A recorded missed session releases its credit hold. QR check-in uses gym entitlements and never changes prepaid balances.
 - Staff may close bookings to new reservations. Sessions with booking history retain their schedule. Cancellation, missed-session handling and training-package validity require explicit gym policy configuration.
-- Training lifecycle events carry member, booking or package identifiers and dispatch after commit. Phase 06B will wire delivery and reminder scheduling.
+- Training lifecycle events carry member, booking or package identifiers and dispatch after commit. Booking confirmation and cancellation queue email. A separate reminder scheduler remains future work.
 
 ## Entry and visits
 

@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $payment_method_id
  * @property int $amount_cents
  * @property string $status
+ * @property string|null $reference
+ * @property string|null $rejection_reason
  * @property string|null $evidence_path
  * @property string|null $evidence_mime
  * @property CarbonImmutable|null $verified_at
