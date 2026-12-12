@@ -20,6 +20,11 @@ return [
 
     'resend' => [
         'key' => env('RESEND_API_KEY'),
+        'templates' => [
+            'verification' => env('RESEND_TEMPLATE_VERIFICATION'),
+            'welcome' => env('RESEND_TEMPLATE_WELCOME'),
+        ],
+        'welcome_requires_dashboard_url' => env('RESEND_WELCOME_REQUIRES_DASHBOARD_URL', false),
     ],
 
     'ses' => [

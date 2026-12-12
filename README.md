@@ -40,7 +40,7 @@ php artisan db:seed --class=DevelopmentAccountSeeder
 
 Sign in with `admin@jfitness.test` for `/admin/dashboard` or `member@jfitness.test` for `/member/dashboard`. Use the passwords from your `.env`. The seeder creates verified synthetic accounts and preserves existing credentials on rerun. It refuses to run outside the local environment.
 
-To exercise verification, register a new synthetic member. Get the six-digit code from the local Laravel log under `storage/logs/` when using `MAIL_MAILER=log`. Password reset links use the same local mail transport by default. Keep logs private. Set `CONTACT_VERIFICATION_MAILER` to select a different configured Laravel mailer for verification. Email sender and deployment transport still require client confirmation.
+To exercise verification with Resend, use a synthetic member and an inbox allowed by the configured sender. Enter the code in the JFitness verification screen. A development command can check the published templates and send synthetic examples to one explicit recipient. [Resend configuration and testing](docs/RESEND.md)
 
 Authorized server operators can provision a new Gym Admin with `php artisan jfitness:create-admin <email>`. The command prompts for the name and password. The new admin must sign in and verify the address. Public registration creates a Gym Member.
 

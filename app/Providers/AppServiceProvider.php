@@ -5,11 +5,18 @@ namespace App\Providers;
 use App\Policies\UserPolicy;
 use App\Support\DisposableDatabase;
 use Carbon\CarbonImmutable;
+use GuzzleHttp\Client as HttpClient;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Resend\Client;
+use Resend\Transporters\HttpTransporter;
+use Resend\ValueObjects\ApiKey;
+use Resend\ValueObjects\Transporter\BaseUri;
+use Resend\ValueObjects\Transporter\Headers;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,7 +25,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(Client::class, function (): Client {
+            if ($this->app->environment('testing')) {
+                throw new RuntimeException('The Resend client must be mocked in testing.');
+            }
+
+            return new Client(new HttpTransporter(
+                new HttpClient(['connect_timeout' => 3, 'timeout' => 8]),
+                BaseUri::from('api.resend.com'),
+                Headers::withAuthorization(ApiKey::from(config('services.resend.key'))),
+            ));
+        });
     }
 
     /**

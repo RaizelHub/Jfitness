@@ -1,5 +1,12 @@
 # Acceptance tests
 
+## Phase 06B.1 verification executed on 2026-12-12
+
+- Confirmed the effective Resend mailer, onboarding sender, sender name, API key presence, and both template ID formats. Cleared the config cache and verified the official PHP SDK at version 1.20.0.
+- The read-only Resend checks returned `restricted_api_key` for both templates. Published variable definitions and the welcome template's `DASHBOARD_URL` setting still require dashboard confirmation. Live delivery was skipped because no explicit test recipient was provided.
+- The isolated PostgreSQL suite passed 121 Pest tests with 1,138 assertions. The mocked SDK tests covered contract and payload validation, leading zeros, expiration, redacted errors, post-commit welcome delivery, duplicate prevention, rollback and command safeguards.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed.
+
 ## Phase 06 verification executed on 2026-12-12
 
 - Confirmed the 13 prior migrations in Supabase before applying the additive training migration. The private `jfitness` schema now has all 14 migrations applied and zero pending. Laravel's restricted runtime role can access training tables, and Data API roles remain blocked.

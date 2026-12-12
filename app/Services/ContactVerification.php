@@ -7,16 +7,19 @@ use App\Notifications\ContactVerificationCode;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ContactVerification
 {
-    private const EXPIRY_MINUTES = 10;
+    public const EXPIRY_MINUTES = 10;
 
     private const RESEND_SECONDS = 60;
 
     private const MAX_ATTEMPTS = 5;
+
+    public function __construct(private readonly ResendTemplateMail $mail) {}
 
     public function send(User $account): bool
     {
@@ -28,7 +31,7 @@ class ContactVerification
 
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        $email = DB::transaction(function () use ($account, $code): ?string {
+        $recipient = DB::transaction(function () use ($account, $code): ?User {
             $user = User::query()->lockForUpdate()->findOrFail($account->id);
             $current = DB::table('contact_verifications')->where('user_id', $user->id)->first();
 
@@ -45,17 +48,21 @@ class ContactVerification
                 'expires_at' => $now->copy()->addMinutes(self::EXPIRY_MINUTES),
             ]);
 
-            return $user->email;
+            return $user;
         });
 
-        if ($email === null) {
+        if ($recipient === null) {
             return false;
         }
 
+        if (ResendTemplateMail::usesResend($mailer)) {
+            return $this->mail->verification($recipient->email, $recipient->name, $code, self::EXPIRY_MINUTES)['id'] !== null;
+        }
+
         try {
-            Notification::route('mail', $email)->notify(new ContactVerificationCode($code, self::EXPIRY_MINUTES));
-        } catch (TransportExceptionInterface $exception) {
-            report($exception);
+            Notification::route('mail', $recipient->email)->notify(new ContactVerificationCode($code, self::EXPIRY_MINUTES));
+        } catch (TransportExceptionInterface) {
+            Log::warning('Verification mail transport failed.');
 
             return false;
         }
@@ -89,6 +96,7 @@ class ContactVerification
             }
 
             $challenge->delete();
+            DB::afterCommit(fn () => event(new Verified($user)));
 
             return $user;
         });
@@ -98,10 +106,6 @@ class ContactVerification
         }
 
         $account->refresh();
-
-        if ($verified->wasChanged('email_verified_at')) {
-            event(new Verified($verified));
-        }
 
         return true;
     }

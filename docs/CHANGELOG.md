@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 06B.1 · 2026-12-12
+
+- Connected contact verification and post-verification member welcome emails to published Resend templates.
+- Added single-recipient synthetic email commands, read-only template checks and mocked SDK coverage.
+
 ## Phase 06 · 2026-12-12
 
 - Added coach management, private photos, a training service catalog and a weekly session calendar.
