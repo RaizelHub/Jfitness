@@ -54,7 +54,7 @@ Use the runtime role in the web and worker environments. Keep `jfitness` outside
 
 Provision an empty loopback PostgreSQL 17 database named `jfitness_test_<12 hex>` and a local test user that can own its objects. Use port 5433 or set `JFITNESS_TEST_DB_PORT` explicitly. Set `JFITNESS_TEST_DB_DATABASE`, `JFITNESS_TEST_DB_USERNAME` and `JFITNESS_TEST_DB_PASSWORD` in the test environment. PHPUnit selects `pgsql_testing` and will rebuild this isolated database. The test connection ignores the application database settings.
 
-Build assets before running `php artisan test`. The two concurrency harnesses use committed synthetic fixtures and independent PostgreSQL connections. Use a separate disposable database for those fixtures or reuse the isolated database once the suite finishes.
+Build assets before running `php artisan test`. The concurrency harnesses use committed synthetic fixtures and independent PostgreSQL connections. Use a separate disposable database for those fixtures or reuse the isolated database once the suite finishes.
 
 ```powershell
 $env:APP_ENV = 'testing'
@@ -63,7 +63,10 @@ $env:JFITNESS_FULFILLMENT_MODE = 'synthetic'
 $env:JFITNESS_BUSINESS_CUTOFF = '04:00'
 $env:JFITNESS_ENTRY_MODE = 'synthetic'
 $env:JFITNESS_ENTRY_REPEAT_SECONDS = '90'
+$env:JFITNESS_TRAINING_MODE = 'synthetic'
+$env:JFITNESS_TRAINING_VALIDITY_RULE = 'confirmation_to_expiry_by_session_start'
 php artisan migrate --no-interaction
 php tests/Integration/payment-concurrency.php
 php tests/Integration/entry-concurrency.php
+php tests/Integration/training-concurrency.php
 ```

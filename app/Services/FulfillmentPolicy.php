@@ -7,6 +7,7 @@ use App\Models\PurchaseRequest;
 use App\Support\DisposableDatabase;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 final readonly class FulfillmentPolicy
 {
@@ -85,18 +86,24 @@ final readonly class FulfillmentPolicy
             }
         }
 
+        return [
+            'service_type' => $type,
+            'starts_at' => $start->utc(),
+            'expires_at' => self::expiry($start, $duration, $unit),
+        ];
+    }
+
+    public static function expiry(CarbonImmutable $start, int $duration, string $unit): CarbonImmutable
+    {
         $local = $start->setTimezone('Asia/Manila');
         $end = match ($unit) {
             'hours' => $local->addHours($duration),
             'days' => $local->addDays($duration),
             'weeks' => $local->addWeeks($duration),
             'months' => $local->addMonthsNoOverflow($duration),
+            default => throw new InvalidArgumentException('Unsupported fulfillment duration unit.'),
         };
 
-        return [
-            'service_type' => $type,
-            'starts_at' => $start->utc(),
-            'expires_at' => $end->utc(),
-        ];
+        return $end->utc();
     }
 }

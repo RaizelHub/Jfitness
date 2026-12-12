@@ -29,7 +29,11 @@ class RequestOffering
                 throw ValidationException::withMessages(['purpose' => 'Renewal requires a previous membership for this plan.']);
             }
 
-            $price = $this->pricing->options($record, $account, $businessDate)[$priceOption] ?? null;
+            $training = $record->type === ServiceOffering::TRAINING_PACKAGE;
+            $packageSnapshot = $training ? TrainingPackages::quote($record) : null;
+            $price = $training
+                ? ($priceOption === 'base' ? ['label' => 'Package price', 'price_cents' => $record->base_price_cents] : null)
+                : ($this->pricing->options($record, $account, $businessDate)[$priceOption] ?? null);
 
             if ($price === null || $price['price_cents'] !== $expectedPrice) {
                 throw ValidationException::withMessages(['price_option' => 'This price is no longer available. Refresh the offering and select a current price.']);
@@ -51,6 +55,7 @@ class RequestOffering
                 'base_price_cents' => $record->base_price_cents,
                 'total_cents' => $price['price_cents'],
                 'snapshot' => [
+                    ...($packageSnapshot === null ? [] : ['training_package' => $packageSnapshot]),
                     'offering' => $record->only(['name', 'description', 'type', 'base_price_cents', 'duration', 'duration_unit', 'benefits', 'entry_privileges']),
                     'price_option' => $priceOption,
                     'price_label' => $price['label'],

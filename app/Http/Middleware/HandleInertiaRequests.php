@@ -22,7 +22,8 @@ class HandleInertiaRequests extends Middleware
     public function handle(Request $request, Closure $next): Response
     {
         $private = $request->is('admin/payments*', 'admin/receipts*', 'member/payments*', 'member/receipts*',
-            'member/qr-card*', 'admin/check-in*', 'admin/visits*', 'member/visits*');
+            'member/qr-card*', 'admin/check-in*', 'admin/visits*', 'member/visits*',
+            'admin/training*', 'member/training*');
         Inertia::encryptHistory($private);
         $response = parent::handle($request, $next);
 

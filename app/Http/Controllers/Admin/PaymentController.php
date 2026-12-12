@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\PurchaseRequest;
+use App\Models\ServiceOffering;
 use App\Services\ConfirmPayment;
 use App\Services\FulfillmentPolicy;
 use App\Services\RecordPayment;
+use App\Services\TrainingPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +55,8 @@ class PaymentController extends Controller
         return Inertia::render('admin/payments/show', [
             'payment' => $payment->load(['purchase.member.user:id,name', 'verifier:id,name', 'receipt:id,payment_id,number']),
             'hasEvidence' => $payment->evidence_path !== null,
-            'canConfirm' => FulfillmentPolicy::configured() !== null,
+            'canConfirm' => FulfillmentPolicy::configured() !== null
+                && (($payment->purchase->snapshot['offering']['type'] ?? null) !== ServiceOffering::TRAINING_PACKAGE || TrainingPolicy::configured() !== null),
             'history' => DB::table('payment_status_history')->join('users', 'users.id', '=', 'payment_status_history.actor_id')
                 ->where('payment_id', $payment->id)->orderBy('payment_status_history.id')
                 ->get(['payment_status_history.status', 'payment_status_history.reason', 'payment_status_history.created_at', 'users.name as actor']),

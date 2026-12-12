@@ -8,12 +8,15 @@ use App\Models\MembershipTerm;
 use App\Models\Payment;
 use App\Models\PurchaseRequest;
 use App\Models\Receipt;
+use App\Models\ServiceOffering;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ConfirmPayment
 {
+    public function __construct(private readonly TrainingPackages $training) {}
+
     public function confirm(Payment $payment, User $admin): Receipt
     {
         abort_unless($admin->role === UserRole::Admin, 403);
@@ -42,21 +45,34 @@ class ConfirmPayment
             }
 
             $confirmedAt = now();
-            $period = $policy->period($purchase, $member, $confirmedAt);
-            $term = new MembershipTerm;
-            $term->forceFill([
-                ...$period,
-                'purchase_request_id' => $purchase->id,
-                'service_offering_id' => $purchase->service_offering_id,
-                'snapshot' => $purchase->snapshot,
-            ]);
-            $member->entitlements()->save($term);
+            $termId = null;
+            $packageId = null;
+            if (($purchase->snapshot['offering']['type'] ?? null) === ServiceOffering::TRAINING_PACKAGE) {
+                $package = $this->training->activate($purchase, $member, $confirmedAt);
+                $packageId = $package->id;
+                $startsAt = $package->starts_at;
+                $expiresAt = $package->expires_at;
+            } else {
+                $period = $policy->period($purchase, $member, $confirmedAt);
+                $term = new MembershipTerm;
+                $term->forceFill([
+                    ...$period,
+                    'purchase_request_id' => $purchase->id,
+                    'service_offering_id' => $purchase->service_offering_id,
+                    'snapshot' => $purchase->snapshot,
+                ]);
+                $member->entitlements()->save($term);
+                $termId = $term->id;
+                $startsAt = $period['starts_at'];
+                $expiresAt = $period['expires_at'];
+            }
 
             $receipt = new Receipt;
             $receipt->forceFill([
                 'payment_id' => $record->id,
                 'purchase_request_id' => $purchase->id,
-                'membership_term_id' => $term->id,
+                'membership_term_id' => $termId,
+                'member_prepaid_package_id' => $packageId,
                 'number' => 'JF-R-'.str_pad((string) $record->id, 8, '0', STR_PAD_LEFT),
                 'amount_cents' => $record->amount_cents,
                 'confirmed_at' => $confirmedAt,
@@ -68,8 +84,8 @@ class ConfirmPayment
                     'payment_method' => $record->method_snapshot,
                     'verifier' => ['id' => $admin->id, 'name' => $admin->name],
                     'period' => [
-                        'starts_at' => $period['starts_at']->toIso8601String(),
-                        'expires_at' => $period['expires_at']->toIso8601String(),
+                        'starts_at' => $startsAt->toIso8601String(),
+                        'expires_at' => $expiresAt->toIso8601String(),
                     ],
                     'currency' => 'PHP',
                     'fulfillment_policy' => $policy->reference,

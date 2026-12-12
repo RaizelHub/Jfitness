@@ -23,6 +23,8 @@ Each member has a unique personal QR identifier. An admin scans it using a compa
 
 Visits, bookings and attended sessions are separate records. Booking reserves a slot without deducting a prepaid session. Confirmed eligible attendance deducts exactly one session, including when requests repeat. Reserve slots atomically so concurrent bookings cannot exceed capacity.
 
+Training packages are quoted and paid through the existing manual confirmation workflow. Approved rules must define eligible services, activation and expiration boundaries, and which reserved sessions may be cancelled or marked missed. Reserving a session holds one eligible credit for that reservation. The remaining prepaid balance changes when staff confirm attendance.
+
 ### Sales reporting
 
 Calculate reports from confirmed payments. Count each payment once, reconcile totals with receipts, and include subtotals by service and payment method.
@@ -47,7 +49,7 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 
 - Obtain adviser confirmation for the manuscript change from XAMPP MariaDB to Supabase PostgreSQL and update the technology and deployment sections.
 - Renewal and expiration timing, discounts, refund policy, and supported payment methods and verification evidence.
-- Cancellation windows, no-show handling and prepaid session eligibility.
+- Confirm the training package validity rule and session eligibility, the cancellation cutoff and staff exception procedure, how to handle a missed session or class cancellation, and the refund or reinstatement policy.
 - Sales cutoff in Manila time, late confirmation and adjustments to closed periods.
 - Planner sample size, lookback period and thresholds for Quiet, Moderate and Busy.
 - Production email provider and sender for verification, and whether phone or SMS verification is required later.

@@ -68,7 +68,10 @@ jobs:
           JFITNESS_BUSINESS_CUTOFF: '04:00'
           JFITNESS_ENTRY_MODE: synthetic
           JFITNESS_ENTRY_REPEAT_SECONDS: '90'
+          JFITNESS_TRAINING_MODE: synthetic
+          JFITNESS_TRAINING_VALIDITY_RULE: confirmation_to_expiry_by_session_start
         run: |
           php artisan migrate --no-interaction
           php tests/Integration/payment-concurrency.php
           php tests/Integration/entry-concurrency.php
+          php tests/Integration/training-concurrency.php

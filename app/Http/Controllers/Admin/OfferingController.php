@@ -22,7 +22,7 @@ class OfferingController extends Controller
         $data = $request->validate(['type' => ['nullable', Rule::in(['membership', 'day_pass'])]]);
 
         return Inertia::render('admin/offerings/index', [
-            'offerings' => ServiceOffering::query()->when($data['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
+            'offerings' => ServiceOffering::query()->gymAccess()->when($data['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
                 ->orderBy('name')->paginate(15)->withQueryString(),
             'type' => $data['type'] ?? '',
         ]);
@@ -47,6 +47,8 @@ class OfferingController extends Controller
 
     public function show(ServiceOffering $offering): Response
     {
+        abort_if($offering->type === ServiceOffering::TRAINING_PACKAGE, 404);
+
         return Inertia::render('admin/offerings/show', [
             'offering' => $offering->load('rates.category:id,name,active'),
             'categories' => RateCategory::query()->where('active', true)->orderBy('name')->get(['id', 'name']),
@@ -55,6 +57,7 @@ class OfferingController extends Controller
 
     public function edit(ServiceOffering $offering): Response
     {
+        abort_if($offering->type === ServiceOffering::TRAINING_PACKAGE, 404);
         abort_if($offering->archived_at !== null, 403);
 
         return Inertia::render('admin/offerings/form', ['offering' => $offering]);
@@ -63,7 +66,7 @@ class OfferingController extends Controller
     public function update(SaveOfferingRequest $request, ServiceOffering $offering): RedirectResponse
     {
         DB::transaction(function () use ($request, $offering): void {
-            $record = ServiceOffering::query()->lockForUpdate()->findOrFail($offering->id);
+            $record = ServiceOffering::query()->gymAccess()->lockForUpdate()->findOrFail($offering->id);
             abort_if($record->archived_at !== null, 403);
             $before = $record->only(['name', 'base_price_cents', 'published']);
             $record->fill($request->offeringAttributes())->save();
@@ -78,7 +81,7 @@ class OfferingController extends Controller
     public function archive(Request $request, ServiceOffering $offering): RedirectResponse
     {
         DB::transaction(function () use ($request, $offering): void {
-            $record = ServiceOffering::query()->lockForUpdate()->findOrFail($offering->id);
+            $record = ServiceOffering::query()->gymAccess()->lockForUpdate()->findOrFail($offering->id);
 
             if ($record->archived_at === null) {
                 $record->forceFill(['published' => false, 'archived_at' => now()])->save();
@@ -99,7 +102,7 @@ class OfferingController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $offering, $data): void {
-            $record = ServiceOffering::query()->lockForUpdate()->findOrFail($offering->id);
+            $record = ServiceOffering::query()->gymAccess()->lockForUpdate()->findOrFail($offering->id);
             abort_if($record->archived_at !== null, 403);
             $identity = ['rate_category_id' => $data['rate_category_id']];
             $old = $record->rates()->where($identity)->first()?->price_cents;
@@ -116,7 +119,7 @@ class OfferingController extends Controller
     public function removeRate(Request $request, ServiceOffering $offering, RateCategory $category): RedirectResponse
     {
         DB::transaction(function () use ($request, $offering, $category): void {
-            $record = ServiceOffering::query()->lockForUpdate()->findOrFail($offering->id);
+            $record = ServiceOffering::query()->gymAccess()->lockForUpdate()->findOrFail($offering->id);
             abort_if($record->archived_at !== null, 403);
             $rate = $record->rates()->where('rate_category_id', $category->id)->firstOrFail();
             $rate->delete();

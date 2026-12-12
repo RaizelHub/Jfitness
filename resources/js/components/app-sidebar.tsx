@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     BadgePercent,
+    CalendarDays,
     ClipboardCheck,
     CreditCard,
     DoorOpen,
@@ -36,6 +37,7 @@ import { index as payments } from '@/routes/admin/payments';
 import { index as promotions } from '@/routes/admin/promotions';
 import { index as rates } from '@/routes/admin/rates';
 import { index as receipts } from '@/routes/admin/receipts';
+import { calendar as training } from '@/routes/admin/training';
 import { index as visits } from '@/routes/admin/visits';
 import type { NavItem } from '@/types';
 
@@ -101,6 +103,16 @@ export function AppSidebar() {
                             title: 'Promotions',
                             href: promotions(),
                             icon: BadgePercent,
+                        },
+                    ]}
+                />
+                <NavMain
+                    label="Training"
+                    items={[
+                        {
+                            title: 'Training calendar',
+                            href: training(),
+                            icon: CalendarDays,
                         },
                     ]}
                 />

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CheckInController;
+use App\Http\Controllers\Admin\CoachController;
 use App\Http\Controllers\Admin\EligibilityController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\OfferingController;
@@ -8,10 +9,13 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\RateController;
+use App\Http\Controllers\Admin\TrainingController;
+use App\Http\Controllers\Admin\TrainingPackageController;
 use App\Http\Controllers\Admin\VisitController;
 use App\Http\Controllers\Payments\EvidenceController;
 use App\Http\Controllers\Payments\ReceiptController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\TrainingPhotoController;
 use App\Models\GymVisit;
 use App\Models\MembershipTerm;
 use App\Models\Payment;
@@ -39,6 +43,26 @@ Route::prefix('admin')->name('admin.')
         Route::post('/check-in', [CheckInController::class, 'store'])->middleware('throttle:30,1,entry-check-in')->name('check-in.store');
         Route::get('/check-in/attempts', [CheckInController::class, 'attempts'])->name('check-in.attempts');
         Route::get('/visits', [VisitController::class, 'index'])->name('visits.index');
+        Route::prefix('training')->name('training.')->group(function () {
+            Route::get('/', [TrainingController::class, 'calendar'])->name('calendar');
+            Route::resource('coaches', CoachController::class)->except(['show', 'destroy']);
+            Route::get('/coaches/{coach}/photo', TrainingPhotoController::class)->name('coaches.photo');
+            Route::get('/services', [CoachController::class, 'services'])->name('services');
+            Route::post('/services', [CoachController::class, 'saveService'])->name('services.store');
+            Route::put('/services/{service}', [CoachController::class, 'saveService'])->name('services.update');
+            Route::resource('packages', TrainingPackageController::class)->except(['show', 'destroy']);
+            Route::get('/sessions/create', [TrainingController::class, 'create'])->name('sessions.create');
+            Route::post('/sessions', [TrainingController::class, 'store'])->name('sessions.store');
+            Route::get('/sessions/{session}', [TrainingController::class, 'show'])->name('sessions.show');
+            Route::get('/sessions/{session}/edit', [TrainingController::class, 'edit'])->name('sessions.edit');
+            Route::put('/sessions/{session}', [TrainingController::class, 'update'])->name('sessions.update');
+            Route::patch('/sessions/{session}/availability', [TrainingController::class, 'availability'])->name('sessions.availability');
+            Route::get('/bookings', [TrainingController::class, 'bookings'])->name('bookings.index');
+            Route::post('/bookings/{booking}/cancel', [TrainingController::class, 'cancel'])->name('bookings.cancel');
+            Route::post('/bookings/{booking}/attendance', [TrainingController::class, 'attendance'])->name('bookings.attendance');
+            Route::get('/balances', [TrainingController::class, 'balances'])->name('balances.index');
+            Route::get('/balances/{balance}', [TrainingController::class, 'balance'])->name('balances.show');
+        });
         Route::resource('offerings', OfferingController::class)->except(['destroy']);
         Route::post('/offerings/{offering}/archive', [OfferingController::class, 'archive'])->name('offerings.archive');
         Route::put('/offerings/{offering}/rates', [OfferingController::class, 'saveRate'])->name('offerings.rates.save');

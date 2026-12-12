@@ -1,5 +1,13 @@
 # Acceptance tests
 
+## Phase 06 verification executed on 2026-12-12
+
+- Confirmed the 13 prior migrations in Supabase before applying the additive training migration. The private `jfitness` schema now has all 14 migrations applied and zero pending. Laravel's restricted runtime role can access training tables, and Data API roles remain blocked.
+- The complete isolated PostgreSQL suite passed 110 Pest tests with 1,051 assertions. Training tests covered coach photos and availability, schedule conflicts, checkout and confirmed activation, ownership, capacity, eligibility, cancellation, one-time attendance deductions, transaction rollback, after-commit events, and an authorized QR check-in with a real prepaid balance.
+- Independent PostgreSQL workers confirmed that concurrent package confirmation produced one balance and one receipt. Competing reservations produced one booking for the final slot and one hold for the final eligible credit. Concurrent attendance confirmations returned one outcome and deducted one credit. The earlier payment and QR race checks also passed.
+- Chromium verified the member training page at 320 px, including a successful reservation and an unchanged prepaid balance. At 1440 px it verified the admin calendar, roster, authorized cancellation and scheduling form.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed. Training policy approval and email delivery configuration remain pending.
+
 ## Phase 05B verification executed on 2026-12-12
 
 - PostgreSQL 17.12 ran all 13 Laravel migrations in the private Supabase `jfitness` schema. A separate post-cutover Laravel process confirmed certificate and hostname verification, UTC, Read Committed, access through the restricted runtime role and HTTP 200 on the login page.

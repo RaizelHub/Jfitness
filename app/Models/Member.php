@@ -71,4 +71,10 @@ class Member extends Model
     {
         return $this->hasMany(GymVisit::class);
     }
+
+    /** @return HasMany<MemberPrepaidPackage, $this> */
+    public function prepaidPackages(): HasMany
+    {
+        return $this->hasMany(MemberPrepaidPackage::class);
+    }
 }

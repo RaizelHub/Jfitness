@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import {
     CreditCard,
+    Dumbbell,
     House,
     LogOut,
     QrCode,
@@ -18,10 +19,12 @@ import { index as membership } from '@/routes/member/membership';
 import { index as payments } from '@/routes/member/payments';
 import { show as qrCard } from '@/routes/member/qr-card';
 import { index as receipts } from '@/routes/member/receipts';
+import { index as training } from '@/routes/member/training';
 
 const items = [
     { label: 'Home', href: dashboard(), icon: House },
     { label: 'Membership', href: membership(), icon: CreditCard },
+    { label: 'Training', href: training(), icon: Dumbbell },
     { label: 'QR card', href: qrCard(), icon: QrCode },
     { label: 'Payments', href: payments(), icon: Wallet },
     { label: 'Profile', href: profile(), icon: UserRound },
@@ -60,7 +63,7 @@ export default function MemberLayout({ children }: PropsWithChildren) {
                 aria-label="Member navigation"
                 className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
             >
-                <div className="mx-auto grid max-w-sm grid-cols-[1fr_1.25fr_1fr_1fr_1fr] gap-1 px-2 py-1.5">
+                <div className="mx-auto grid max-w-md grid-cols-[.8fr_1.35fr_1fr_.8fr_1fr_.85fr] gap-0.5 px-2 py-1.5">
                     {items.map(({ label, href, icon: Icon }) => {
                         const active =
                             isCurrentOrParentUrl(href) ||
@@ -73,7 +76,7 @@ export default function MemberLayout({ children }: PropsWithChildren) {
                                 href={href}
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-md text-xs font-semibold text-muted-foreground hover:bg-muted',
+                                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-md text-[0.6875rem] font-semibold text-muted-foreground hover:bg-muted sm:text-xs',
                                     active &&
                                         'bg-accent text-accent-foreground',
                                 )}

@@ -70,6 +70,14 @@ JFITNESS_ENTRY_RULES='[{"offering_id":42,"service_type":"membership","privileges
 
 Days run from Monday `1` through Sunday `7` in Manila. A rule selects either approved `windows` or `"all_day":true`. Windows include opening and exclude closing. Use `24:00` for the end of a day and a second window for access after midnight. The example is synthetic. Confirm the actual privileges, hours, repeat-visit window and front-desk identity procedure with JFitness before enabling entry.
 
+## Coaches, training and bookings
+
+Open **Training calendar** in the admin sidebar to configure services, coach profiles, scheduled sessions and prepaid packages. Members open **Training** for classes, personal training, coaches, packages and bookings. The session fee is shown for reference. Reserving a session uses an eligible prepaid credit and reduces the balance only when staff confirm attendance.
+
+Live package purchases, activation and reservation require the gym's approved training policy and an approved payment setup for purchases. To enable the supported training policy, set `JFITNESS_TRAINING_MODE=approved`, supply `JFITNESS_TRAINING_APPROVAL_REFERENCE`, and set `JFITNESS_TRAINING_VALIDITY_RULE=confirmation_to_expiry_by_session_start` if the gym approves that rule. An active member's package starts at payment confirmation. An eligible session must start before it expires, and monthly validity clamps to the last valid Manila calendar day when needed. An approved cancellation cutoff can be set in whole minutes with `JFITNESS_TRAINING_CANCELLATION_MINUTES`. The approved missed-session option `JFITNESS_TRAINING_MISSED_RULE=record_only` releases the hold after staff record the outcome and keeps the remaining balance. Refunds, credit reinstatement, cancellation of sessions with bookings and other exceptions require a further client decision.
+
+Phase 06 prepares after-commit events for bookings, cancellations, reminders, attendance and package activation. Email delivery and reminder scheduling are part of Phase 06B.
+
 ## Run and verify
 
 Run `php artisan serve` and `npm.cmd run dev` in separate PowerShell windows, then open `http://localhost:8000`. `npm.cmd run build` followed by `php artisan serve` also works with compiled assets. Run `php artisan queue:work` in a separate terminal when exercising features that enqueue jobs.

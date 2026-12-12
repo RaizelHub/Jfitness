@@ -57,8 +57,14 @@ export function timeLabel(timestamp: string): string {
     return businessTime.format(new Date(utc));
 }
 
-export function offeringType(type: Offering['type']): string {
-    return type === 'day_pass' ? 'Day pass' : 'Membership plan';
+export function offeringType(
+    type: Offering['type'] | 'training_package',
+): string {
+    return {
+        day_pass: 'Day pass',
+        membership: 'Membership plan',
+        training_package: 'Training package',
+    }[type];
 }
 
 export function offeringStatus(offering: Offering): string {

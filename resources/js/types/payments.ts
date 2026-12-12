@@ -1,5 +1,9 @@
 import type { Offering } from '@/types/membership';
 
+type PaidOffering = Pick<Offering, 'name'> & {
+    type: Offering['type'] | 'training_package';
+};
+
 export type PaymentStatus = 'pending' | 'confirmed' | 'rejected';
 
 export type PaymentChannel = 'cash' | 'gcash' | 'maya' | 'bank_transfer';
@@ -20,7 +24,7 @@ export type PaymentPurchase = {
     status: 'pending_payment' | 'paid';
     total_cents: number;
     snapshot: {
-        offering: Pick<Offering, 'name' | 'type'>;
+        offering: PaidOffering;
         price_label: string;
     };
     member?: {
@@ -54,7 +58,7 @@ export type Receipt = {
     confirmed_at: string;
     snapshot: {
         member: { name: string; number: string };
-        offering: Pick<Offering, 'name' | 'type'>;
+        offering: PaidOffering;
         payment_method: Pick<PaymentMethod, 'name'>;
         verifier: { name: string };
         period: { starts_at: string; expires_at: string };

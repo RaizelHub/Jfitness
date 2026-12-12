@@ -3,10 +3,12 @@
 use App\Http\Controllers\Member\MembershipController;
 use App\Http\Controllers\Member\PaymentController;
 use App\Http\Controllers\Member\QrCardController;
+use App\Http\Controllers\Member\TrainingController;
 use App\Http\Controllers\Member\VisitController;
 use App\Http\Controllers\Payments\EvidenceController;
 use App\Http\Controllers\Payments\ReceiptController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\TrainingPhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('member')->name('member.')
@@ -19,6 +21,15 @@ Route::prefix('member')->name('member.')
         Route::post('/qr-card/replace', [QrCardController::class, 'replace'])->middleware('throttle:5,1,qr-member')->name('qr-card.replace');
         Route::post('/qr-card/revoke', [QrCardController::class, 'revoke'])->middleware('throttle:5,1,qr-member')->name('qr-card.revoke');
         Route::get('/visits', [VisitController::class, 'index'])->name('visits.index');
+        Route::prefix('training')->name('training.')->group(function () {
+            Route::get('/', [TrainingController::class, 'index'])->name('index');
+            Route::get('/coaches/{coach}/photo', TrainingPhotoController::class)->name('coaches.photo');
+            Route::get('/sessions/{session}', [TrainingController::class, 'session'])->name('sessions.show');
+            Route::post('/sessions/{session}', [TrainingController::class, 'reserve'])->middleware('throttle:30,1,training-reservations')->name('sessions.reserve');
+            Route::get('/bookings/{booking}', [TrainingController::class, 'booking'])->name('bookings.show');
+            Route::post('/bookings/{booking}/cancel', [TrainingController::class, 'cancel'])->middleware('throttle:30,1,training-cancellations')->name('bookings.cancel');
+            Route::post('/packages/{package}', [TrainingController::class, 'purchase'])->middleware('throttle:30,1,training-purchases')->name('packages.purchase');
+        });
         Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
         Route::get('/membership/offerings/{offering}', [MembershipController::class, 'offering'])->name('membership.offering');
         Route::post('/membership/offerings/{offering}/requests', [MembershipController::class, 'purchase'])->name('membership.purchase');

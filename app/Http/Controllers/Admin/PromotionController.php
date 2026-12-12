@@ -48,7 +48,7 @@ class PromotionController extends Controller
     {
         return Inertia::render('admin/promotions/form', [
             'promotion' => $promotion,
-            'offerings' => ServiceOffering::query()->orderBy('name')->get(['id', 'name', 'type', 'archived_at']),
+            'offerings' => ServiceOffering::query()->gymAccess()->orderBy('name')->get(['id', 'name', 'type', 'archived_at']),
             'categories' => RateCategory::query()->orderBy('name')->get(['id', 'name', 'active']),
         ]);
     }
@@ -64,7 +64,7 @@ class PromotionController extends Controller
         }
 
         DB::transaction(function () use ($request, $promotion, $discount, $ids, $kind): void {
-            $offerings = ServiceOffering::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
+            $offerings = ServiceOffering::query()->gymAccess()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
 
             if ($kind === 'fixed' && $offerings->contains(fn (ServiceOffering $offering) => $offering->base_price_cents < $discount)) {
                 throw ValidationException::withMessages(['amount' => 'The discount must be at or below every selected offering’s base price.']);

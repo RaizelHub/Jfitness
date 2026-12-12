@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 06 · 2026-12-12
+
+- Added coach management, private photos, a training service catalog and a weekly session calendar.
+- Added prepaid training package purchasing through manual payment confirmation, session reservations, attendance outcomes and a deduction ledger.
+- Prepared after-commit training events for email delivery and reminders in Phase 06B.
+
 ## Phase 05B · 2026-12-12
 
 - Moved Laravel to Supabase PostgreSQL using the Session pooler, a private application schema and a restricted runtime login.

@@ -52,10 +52,10 @@ class MembershipController extends Controller
             'promotions' => [
                 'promotions' => Promotion::query()->available($date)
                     ->where(fn ($query) => $query->whereNull('rate_category_id')->orWhereIn('rate_category_id', $pricing->approvedCategories($member)))
-                    ->whereHas('offerings', fn ($offerings) => $offerings->available($date)
+                    ->whereHas('offerings', fn ($offerings) => $offerings->gymAccess()->available($date)
                         ->where(fn ($eligible) => $eligible->where('promotions.discount_type', 'percentage')
                             ->orWhereColumn('service_offerings.base_price_cents', '>=', 'promotions.discount_value')))
-                    ->with(['offerings' => fn ($offerings) => $offerings->available($date)])
+                    ->with(['offerings' => fn ($offerings) => $offerings->gymAccess()->available($date)])
                     ->orderBy('ends_on')->paginate(12)->withQueryString()
                     ->through(fn (Promotion $promotion) => [
                         ...$promotion->only(['id', 'name', 'description', 'starts_on', 'ends_on', 'discount_type', 'discount_value']),
@@ -75,7 +75,8 @@ class MembershipController extends Controller
                     ?? $member->terms()->where('starts_at', '>', now())->oldest('starts_at')->first()
                     ?? $member->terms()->latest('expires_at')->first(),
                 'activePasses' => $member->entitlements()->where('service_type', 'day_pass')->activeAt(now())->oldest('expires_at')->get(),
-                'purchases' => $member->purchaseRequests()->latest('id')->paginate(10)->withQueryString(),
+                'purchases' => $member->purchaseRequests()->whereIn('service_offering_id', ServiceOffering::query()->gymAccess()->select('id'))
+                    ->latest('id')->paginate(10)->withQueryString(),
             ],
         };
 
@@ -86,7 +87,7 @@ class MembershipController extends Controller
     {
         $member = $this->account($request);
         $date = OfferingPricing::businessDate();
-        $record = ServiceOffering::query()->available($date)->findOrFail($offering->id);
+        $record = ServiceOffering::query()->gymAccess()->available($date)->findOrFail($offering->id);
 
         return Inertia::render('member/membership/offering', [
             'offering' => $record,
@@ -98,6 +99,7 @@ class MembershipController extends Controller
 
     public function purchase(SubmitPurchaseRequest $request, ServiceOffering $offering, RequestOffering $purchases): RedirectResponse
     {
+        abort_if($offering->type === ServiceOffering::TRAINING_PACKAGE, 404);
         $purchases->submit(
             $this->account($request),
             $offering,
