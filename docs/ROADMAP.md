@@ -7,6 +7,7 @@
 | 03    | Member and Membership Management (implemented)      |
 | 04    | Payment Verification and Receipts (implemented)     |
 | 05    | QR Check-in and Visit Tracking (implemented)        |
+| 05B   | Supabase PostgreSQL Migration (implemented)         |
 | 06    | Coaches, Bookings, and Session Management           |
 | 07    | Daily Sales Reporting                               |
 | 08    | Equipment Management and Scan to Learn              |

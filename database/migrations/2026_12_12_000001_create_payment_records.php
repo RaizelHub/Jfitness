@@ -2,15 +2,20 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('purchase_requests', function (Blueprint $table) {
-            $table->enum('status', ['pending_payment', 'paid'])->default('pending_payment')->change();
-        });
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE purchase_requests DROP CONSTRAINT purchase_requests_status_check, ADD CONSTRAINT purchase_requests_status_check CHECK (status IN ('pending_payment', 'paid'))");
+        } else {
+            Schema::table('purchase_requests', function (Blueprint $table) {
+                $table->enum('status', ['pending_payment', 'paid'])->default('pending_payment')->change();
+            });
+        }
 
         Schema::table('membership_terms', function (Blueprint $table) {
             $table->enum('service_type', ['membership', 'day_pass'])->default('membership');

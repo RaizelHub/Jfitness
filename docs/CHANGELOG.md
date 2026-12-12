@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 05B · 2026-12-12
+
+- Moved Laravel to Supabase PostgreSQL using the Session pooler, a private application schema and a restricted runtime login.
+- Preserved legacy records and identity sequences and retained an encrypted source backup.
+- Updated the purchase status constraint and integer ranges for PostgreSQL. Ran the full suite and payment and entry race tests on disposable PostgreSQL databases.
+
 ## Phase 05 · 2026-12-12
 
 - Added member QR cards with encrypted display tokens, staff and owner revocation, and replacement.

@@ -11,6 +11,7 @@ use App\Services\ConfirmPayment;
 use App\Services\FulfillmentPolicy;
 use App\Services\RecordPayment;
 use App\Services\RequestOffering;
+use App\Support\DisposableDatabase;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -19,10 +20,9 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-if (! $app->environment('testing') || DB::getDriverName() !== 'mysql'
-    || ! preg_match('/\Ajfitness_payment_test_[a-f0-9]{12}\z/', DB::connection()->getDatabaseName())
+if (! DisposableDatabase::configured()
     || FulfillmentPolicy::configured()?->reference !== 'synthetic-test-only') {
-    fwrite(STDERR, 'Use a disposable jfitness_payment_test_<12 hex> MariaDB or MySQL schema with the synthetic testing policy.'.PHP_EOL);
+    fwrite(STDERR, 'Use a disposable loopback jfitness_test_<12 hex> PostgreSQL database with the synthetic testing policy.'.PHP_EOL);
     exit(1);
 }
 

@@ -12,6 +12,23 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    env:
+      JFITNESS_TEST_DB_PORT: '5433'
+      JFITNESS_TEST_DB_DATABASE: jfitness_test_000000000001
+      JFITNESS_TEST_DB_USERNAME: postgres
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: jfitness_test_000000000001
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - name: Checkout code
@@ -23,6 +40,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.5'
+          extensions: pdo_pgsql
           tools: composer:v2
           coverage: none
 
@@ -41,3 +59,16 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Verify PostgreSQL races
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: pgsql_testing
+          JFITNESS_FULFILLMENT_MODE: synthetic
+          JFITNESS_BUSINESS_CUTOFF: '04:00'
+          JFITNESS_ENTRY_MODE: synthetic
+          JFITNESS_ENTRY_REPEAT_SECONDS: '90'
+        run: |
+          php artisan migrate --no-interaction
+          php tests/Integration/payment-concurrency.php
+          php tests/Integration/entry-concurrency.php

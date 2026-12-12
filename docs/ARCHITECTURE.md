@@ -23,13 +23,15 @@ The admin shell uses shadcn's collapsible sidebar and account menu. Planned side
 
 ## Database, timestamps and money
 
-- Local development uses the `mysql` Laravel connection with the `jfitness` XAMPP MariaDB database. Keep migrations portable and verify them on the target MySQL version before deployment. Run integration tests for locking, unique constraints and concurrency on that engine. The fast test suite uses in-memory SQLite.
-- Store timestamps in UTC. Laravel uses UTC and the MySQL connection sets its session to UTC. Convert business input and display with `config('app.business_timezone')`, which defaults to `Asia/Manila`. Compute local day boundaries in Manila time, then translate them into UTC for queries. Business-date cutoff rules require approval.
-- Represent PHP amounts with `DECIMAL` columns and exact arithmetic, such as decimal math or integer centavos. Define rounding where required before implementation. Enforce transaction-level idempotency through unique business keys and transactions.
+- Laravel connects to Supabase PostgreSQL through the TLS-verified Session pooler. A private `jfitness` schema holds the application tables and migration history. A restricted login serves application requests. The schema owner applies migrations. The app database is separate from the disposable loopback PostgreSQL database used by Pest and the worker-race harnesses. [Database runbook](DATABASE.md)
+- Laravel and the PostgreSQL session use UTC. Convert business input and display with `config('app.business_timezone')`, which defaults to `Asia/Manila`. Compute local day boundaries in Manila, then translate them into UTC for queries. Business-date cutoff rules require approval.
+- Store money as exact integer centavos in `BIGINT` and use check constraints for nonnegative amounts. PostgreSQL's signed types and explicit checks preserve the application ranges. Read Committed transactions, row locks and unique keys protect payment and visit idempotency.
 
 ## Security and private files
 
 Inertia runs under Laravel's web middleware, including session and CSRF controls. Fortify provides hashed passwords, remember-me, session rotation and logout invalidation, login throttling, password recovery, two-factor authentication and passkeys. The local environment uses encrypted database sessions and HTTP-only SameSite=Lax cookies. Enable secure cookies and disable debug under HTTPS in deployment. Keep secrets in the runtime environment.
+
+Supabase supplies PostgreSQL. Laravel remains responsible for authentication and authorization. The application schema grants access to the schema owner and the runtime role. Supabase Data API roles lack access to the schema, its tables and its sequences.
 
 Contact verification uses six-digit email codes that expire after ten minutes. Laravel stores a keyed digest and permits five incorrect attempts per code. A user can resend after 60 seconds, subject to five resend requests per hour. Issuance and consumption lock the relevant account row. Successful verification removes the challenge, and email changes invalidate both the challenge and verified status. Use a configured email mailer in deployment and Laravel's log transport for local development. Client decisions remain open for the production mail provider and sender, and for any later requirement to verify phone numbers or use SMS.
 

@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\MembershipTerm;
+use App\Support\DisposableDatabase;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 final readonly class EntryPolicy
 {
@@ -26,10 +26,7 @@ final readonly class EntryPolicy
         }
 
         if ($mode === 'synthetic') {
-            $database = DB::connection()->getDatabaseName();
-            $isolated = $database === ':memory:' || preg_match('/\Ajfitness_(?:entry|payment)_test_[a-f0-9]{12}(?:\.sqlite)?\z/', basename($database));
-
-            if (! app()->environment('testing') || ! $isolated) {
+            if (! DisposableDatabase::configured()) {
                 return null;
             }
 

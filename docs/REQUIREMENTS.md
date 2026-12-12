@@ -40,11 +40,12 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 - Use a single-site Laravel application and shared database for both interfaces. Keep server-side validation and authorization authoritative.
 - Provide accessible responsive controls, keyboard navigation and clear loading, empty, error and success states. Support compatible mobile browser installation on the same application.
 - Plan limited offline display for the member QR card. Exclude receipts and payment evidence from offline caches. Test camera access and any service worker in a secure context.
-- Use synthetic records in development, private storage for evidence and verified backups for recovery. Test against the target MySQL version before deployment.
+- Use synthetic records in development, private storage for evidence, verified backups for recovery and an isolated PostgreSQL database for automated tests.
 - Phase 04 covers manual payment review, membership and day-pass fulfillment under an approved policy, and internal receipts. Phase 07 will cover daily sales reporting.
 
 ## Client decisions pending
 
+- Obtain adviser confirmation for the manuscript change from XAMPP MariaDB to Supabase PostgreSQL and update the technology and deployment sections.
 - Renewal and expiration timing, discounts, refund policy, and supported payment methods and verification evidence.
 - Cancellation windows, no-show handling and prepaid session eligibility.
 - Sales cutoff in Manila time, late confirmation and adjustments to closed periods.

@@ -4,5 +4,5 @@
 - Follow `docs/ROADMAP.md` and `docs/REQUIREMENTS.md` for phase boundaries. Keep routes role-scoped and protect record access with policies.
 - Store timestamps in UTC and use `Asia/Manila` for business dates. Use exact arithmetic and transactional writes for financial features.
 - Use synthetic development records. Keep credentials, production data and verification codes out of Git and artifacts. Keep private evidence outside the public web root.
-- Use the existing `jfitness` XAMPP schema for development. Never reset it or run destructive migration commands. The automated suite uses in-memory SQLite.
+- Use the Supabase PostgreSQL session pooler and private `jfitness` schema for the app. Preserve the archived source database and avoid destructive migration commands on managed data. The automated suite uses a separate disposable loopback PostgreSQL database.
 - Build assets before running HTTP tests. Run PHP tests and Pint, TypeScript, ESLint and the frontend build before committing.

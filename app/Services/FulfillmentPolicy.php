@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Member;
 use App\Models\PurchaseRequest;
+use App\Support\DisposableDatabase;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final readonly class FulfillmentPolicy
@@ -25,10 +25,7 @@ final readonly class FulfillmentPolicy
         }
 
         if ($mode === 'synthetic') {
-            $database = DB::connection()->getDatabaseName();
-            $disposable = $database === ':memory:' || preg_match('/\Ajfitness_payment_test_[a-f0-9]{12}(?:\.sqlite)?\z/', basename($database));
-
-            return app()->environment('testing') && $disposable ? new self($cutoff, 'synthetic-test-only') : null;
+            return DisposableDatabase::configured() ? new self($cutoff, 'synthetic-test-only') : null;
         }
 
         $approval = config('payments.fulfillment.approval_reference');

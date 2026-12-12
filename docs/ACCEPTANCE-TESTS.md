@@ -1,5 +1,14 @@
 # Acceptance tests
 
+## Phase 05B verification executed on 2026-12-12
+
+- PostgreSQL 17.12 ran all 13 Laravel migrations in the private Supabase `jfitness` schema. A separate post-cutover Laravel process confirmed certificate and hostname verification, UTC, Read Committed, access through the restricted runtime role and HTTP 200 on the login page.
+- The original MariaDB database was retained and backed up outside the repository with Windows current-user DPAPI. The encrypted backup passed a decryption and checksum check. The copy preserved and reconciled one user, one member profile and one contact-verification record, with original keys and field values. Populated PostgreSQL sequences were advanced. Sessions and cache remained in the source and encrypted backup.
+- `anon`, `authenticated`, `service_role` and `authenticator` had no effective application schema, table or sequence privileges. The runtime role has application DML and sequence usage. The Laravel-to-pooler connection used `verify-full`. PostgreSQL reported that the pooler-to-database connection did not use PostgreSQL TLS during the check. [Supabase pooler SSL diagnostics](https://supabase.com/kb/troubleshooting/pg_stat_ssl-shows-ssl-false-when-connecting-via-the-connection-pooler-59edc3)
+- The isolated PostgreSQL 17.12 Pest suite passed 98 tests with 906 assertions. Coverage includes authentication and roles, member management, pricing, payment verification and rollback, membership renewal, receipts, QR cards, visit idempotency and PostgreSQL amount and duration constraints.
+- Independent PostgreSQL workers verified initial payment confirmation, renewal confirmation, a repeated check-in request and simultaneous staff check-ins. Each race produced one receipt and entitlement or one visit as applicable.
+- Pint, PHPStan, Composer platform checks, TypeScript, ESLint, Vite+ checks and the production build passed.
+
 ## Phase 05 verification executed on 2026-12-12
 
 - The Phase 04 regression baseline passed 85 tests before implementation. The complete isolated SQLite suite passed 97 Pest tests with 902 assertions. Coverage includes QR ownership and lifecycle, entitlement and privilege checks, manual lookup, payments, reporting dates, rate limiting and visit history.
@@ -14,7 +23,7 @@
 - The disposable MariaDB 10.11.19 integration test held the member row lock while two confirmation workers started. In both the initial purchase and renewal scenarios, both workers returned the same receipt and only one new entitlement and confirmation event were recorded.
 - Chromium checked mobile evidence upload and pending status, desktop admin confirmation, active member status, and printable receipt styling. The browser used synthetic records and the isolated test policy.
 - Applied the Phase 04 migration to `jfitness` on MariaDB. All eleven migrations report `Ran`, live fulfillment remains disabled, and the new payment and receipt tables are empty.
-- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed. Compatibility with the deployment MySQL version and physical-device testing remain pending.
+- Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed. Target-engine compatibility and physical-device testing were pending at this phase.
 
 ## Phase 03 verification executed on 2026-12-12
 
@@ -22,7 +31,7 @@
 - Pint, PHPStan, TypeScript, ESLint, Vite+ checks and the production build passed.
 - Applied the three migrations to MariaDB 10.11.19 in `jfitness`. The schema had zero existing member accounts at migration time. A rolled-back MariaDB exercise verified member uniqueness, exact request pricing and absence of entitlement creation.
 - Chromium exercised the desktop admin directory and offering publication, and submitted a member request at 320 px. The member view showed pending payment and no membership entitlement.
-- Compatibility testing against the deployment MySQL version remains pending.
+- Deployment database compatibility was pending at this phase.
 
 ## Phase 02 verification executed on 2026-12-11
 
@@ -34,7 +43,7 @@
 | PHP and frontend                | Pint, PHPStan, ESLint, TypeScript, Vite+ checks and the production build passed.                                                                                                                                                                                                                                               |
 | Chromium with disposable SQLite | Admin dashboard and sidebar at 1440 px, admin drawer at 390 px, member dashboard at 320 and 390 px, role-specific profile and logout navigation, keyboard password visibility, registration and email verification using the local log transport. A login POST without a CSRF token returned 419.                              |
 
-Physical mobile devices, other browser engines, production email delivery and deployment MySQL compatibility remain pending.
+Physical mobile devices, other browser engines, production email delivery and deployment database compatibility were pending at this phase.
 
 ## Phase 01 verification executed on 2026-12-11
 
@@ -51,7 +60,7 @@ The starter tests cover registration, sign-in, password reset, email verificatio
 | Production frontend build                     | Passed.                                                                                                                                          |
 | Chromium smoke test                           | Rendered the welcome page at 1440 px and 390 px. Verified sign-in navigation, guest portal redirects, the manifest and both PNG icon dimensions. |
 
-Physical-device installation, secure-context camera testing, offline behavior and deployment MySQL compatibility are future checks.
+Physical-device installation, secure-context camera testing, offline behavior and deployment database compatibility were pending at this phase.
 
 ## Planned scenarios for later phases
 

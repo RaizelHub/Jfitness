@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Policies\UserPolicy;
+use App\Support\DisposableDatabase;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -38,9 +39,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
 
-        DB::prohibitDestructiveCommands(
-            app()->isProduction(),
-        );
+        DB::prohibitDestructiveCommands(! DisposableDatabase::configured());
 
         Password::defaults(fn (): ?Password => app()->isProduction()
             ? Password::min(12)

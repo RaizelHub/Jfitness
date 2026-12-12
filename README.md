@@ -2,22 +2,21 @@
 
 JFitness is a gym management and monitoring system for JFitness Gym in Malaybalay City, Bukidnon. It will support membership management, session tracking and daily sales reporting through a shared Laravel application with a mobile-first member portal and a desktop-oriented admin area.
 
-Phase 05 adds digital membership QR cards, front-desk entry validation and visit history to the member and admin portals.
+JFitness uses Supabase PostgreSQL for the member and admin portals, including payments, membership QR cards and visit history.
 
 ## Technology and prerequisites
 
-- Windows, VS Code and Git. PHP 8.5 and Composer 2. Use the PHP executable configured for XAMPP.
-- Enable PHP's `pdo_mysql` for XAMPP and `pdo_sqlite` for isolated tests, along with `curl`, `dom`, `fileinfo`, `intl`, `mbstring`, `openssl` and XML support. Composer uses the `zip` extension or a supported archive extractor.
+- PHP 8.5, Composer 2 and Git. Enable `pdo_pgsql`, `curl`, `dom`, `fileinfo`, `intl`, `mbstring`, `openssl` and XML support. Composer uses the `zip` extension or a supported archive extractor. The optional `pgsql` extension supports native PostgreSQL tooling in PHP.
 - Node.js 26 and npm. The interface uses React 19, TypeScript, Inertia 3, Tailwind CSS 4 and shadcn/ui, built with Vite through Vite+. The backend uses Laravel 13 and Pest 4.
-- XAMPP MariaDB and phpMyAdmin. Apache is needed for local phpMyAdmin when XAMPP hosts it. Laravel has its own development HTTP server.
+- A Supabase project for the app and a separate PostgreSQL instance for disposable tests. Laravel has its own development HTTP server.
 
 ## Local setup
 
-Add the XAMPP PHP folder to your PATH for the current PowerShell session. The example uses the path on the development machine.
+Put PHP, Composer and Node on your PATH, then install the dependencies.
 
 ```powershell
-$env:Path = 'D:\xammp\php;' + $env:Path
 php -v
+php --ri pdo_pgsql
 composer --version
 node --version
 npm.cmd --version
@@ -29,29 +28,7 @@ if (-not (Test-Path -LiteralPath '.env')) {
 }
 ```
 
-Start MySQL in the XAMPP Control Panel. Open `http://localhost/phpmyadmin` after starting Apache if you need to inspect the local schema. Use the existing `jfitness` database, or create `jfitness` with `utf8mb4` on a new development machine. Set the following values in your untracked `.env` and enter your own local password if required.
-
-```dotenv
-APP_NAME=JFitness
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://localhost:8000
-APP_BUSINESS_TIMEZONE=Asia/Manila
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=jfitness
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Verify you are connected to the intended database and inspect any existing schema before applying pending migrations.
-
-```powershell
-php artisan tinker --execute='dump(DB::selectOne("SELECT DATABASE() AS schema_name, VERSION() AS server_version"));'
-php artisan migrate
-php artisan migrate:status
-```
+Configure Laravel with the Supabase **Session pooler** parameters in `.env.example`. The application uses database `postgres`, private schema `jfitness`, and a restricted runtime role. Set `DB_SSLROOTCERT` to the downloaded Supabase CA and keep secrets in the untracked `.env`. Follow the runbook to provision the schema, migrate as the schema owner, and verify the connection. [Database runbook](docs/DATABASE.md)
 
 ## Development accounts
 
@@ -67,7 +44,7 @@ To exercise verification, register a new synthetic member. Get the six-digit cod
 
 Authorized server operators can provision a new Gym Admin with `php artisan jfitness:create-admin <email>`. The command prompts for the name and password. The new admin must sign in and verify the address. Public registration creates a Gym Member.
 
-Set `APP_NAME` and `APP_BRAND_MARK` to configure the interface name and initials. Test against the deployment version of MySQL before release, especially for transactional and concurrency-sensitive features.
+Set `APP_NAME` and `APP_BRAND_MARK` to configure the interface name and initials. Use a development Supabase project for shared synthetic records.
 
 ## Membership catalog
 
@@ -79,7 +56,7 @@ Use **Payment methods** to configure gym-approved channels, then check **Payment
 
 Confirmation is disabled by default. Enable `JFITNESS_FULFILLMENT_MODE=approved` only after JFitness confirms that the supported rules match its policy. Set `JFITNESS_FULFILLMENT_APPROVAL_REFERENCE` to the documented decision and supply the approved `JFITNESS_BUSINESS_CUTOFF` in Manila `HH:MM`. The supported rules are `start_on_confirmation` for initial purchases and day passes, `extend_from_plan_expiry` for early renewals, `restart_on_confirmation` for expired renewals and `clamp_to_last_day` for month end. The environment variable names are in `.env.example`. Other policies need an implementation change before live confirmation can be enabled.
 
-Synthetic fulfillment is restricted to `APP_ENV=testing` on an in-memory SQLite database or explicitly named disposable payment-test databases. Run the concurrent confirmation checks with `php tests/Integration/payment-concurrency.php` after migrating a fresh `jfitness_payment_test_<12 hex>` MariaDB or MySQL schema and setting `JFITNESS_FULFILLMENT_MODE=synthetic` and a fictional `JFITNESS_BUSINESS_CUTOFF`. The harness refuses to run against `jfitness`.
+Synthetic fulfillment runs only in `APP_ENV=testing` on the disposable loopback connection. The database runbook covers concurrent confirmation and entry checks. [PostgreSQL tests](docs/DATABASE.md#disposable-postgresql-tests)
 
 ## QR check-in
 
@@ -92,8 +69,6 @@ JFITNESS_ENTRY_RULES='[{"offering_id":42,"service_type":"membership","privileges
 ```
 
 Days run from Monday `1` through Sunday `7` in Manila. A rule selects either approved `windows` or `"all_day":true`. Windows include opening and exclude closing. Use `24:00` for the end of a day and a second window for access after midnight. The example is synthetic. Confirm the actual privileges, hours, repeat-visit window and front-desk identity procedure with JFitness before enabling entry.
-
-For a concurrency check, use the same disposable MariaDB setup as the payment harness. Also set `JFITNESS_ENTRY_MODE=synthetic` and a fictional repeat window such as 30 seconds, then run `php tests/Integration/entry-concurrency.php`. The entry harness sets fictional access rules for its fixtures and refuses to use the `jfitness` schema.
 
 ## Run and verify
 
@@ -110,7 +85,7 @@ npm.cmd run build
 php artisan test
 ```
 
-Run the build before HTTP feature tests so the test runner can resolve the Vite manifest. The automated tests use in-memory SQLite. The MariaDB connection and migrations are verified separately.
+Build assets before HTTP tests so Laravel can resolve the Vite manifest. Set the `JFITNESS_TEST_DB_*` variables for a disposable loopback PostgreSQL database before running the suite. [PostgreSQL tests](docs/DATABASE.md#disposable-postgresql-tests)
 
 ## Version control
 
