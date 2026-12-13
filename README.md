@@ -4,7 +4,7 @@ JFitness is a gym management and monitoring system for JFitness Gym in Malaybala
 
 JFitness uses Supabase PostgreSQL for the member and admin portals, including payments, membership QR cards and visit history.
 
-The planned native member app uses React Native, Expo and TypeScript with Laravel REST endpoints. The current web member portal and Inertia admin dashboard remain available.
+The Android member app foundation uses React Native, Expo and TypeScript with Laravel REST endpoints. The web member portal and Inertia admin dashboard remain available. [Mobile setup](mobile/README.md)
 
 ## Technology and prerequisites
 

@@ -1,0 +1,163 @@
+type ErrorBody = {
+    code?: string;
+    message?: string;
+    errors?: Record<string, string[]>;
+};
+
+type RequestOptions = {
+    method?: 'GET' | 'POST';
+    body?: object;
+    bearer?: string;
+};
+
+export class ApiError extends Error {
+    constructor(
+        readonly status: number,
+        readonly code: string,
+        message: string,
+        readonly fields?: Record<string, string[]>,
+        readonly retryAfter?: number,
+    ) {
+        super(message);
+        this.name = 'ApiError';
+    }
+}
+
+function baseUrl(): string {
+    const configured = process.env.EXPO_PUBLIC_API_URL?.trim().replace(
+        /\/+$/,
+        '',
+    );
+    try {
+        const url = new URL(configured ?? '');
+        if (
+            (url.protocol === 'https:' ||
+                (__DEV__ && url.protocol === 'http:')) &&
+            url.pathname === '/api/v1' &&
+            !url.username &&
+            !url.password &&
+            !url.hash &&
+            !url.search
+        ) {
+            return url.origin + url.pathname;
+        }
+    } catch {
+        // Missing and invalid configuration use the same public error.
+    }
+
+    throw new ApiError(
+        0,
+        'api_not_configured',
+        'The JFitness API address is unavailable.',
+    );
+}
+
+async function requestJson<T>(
+    path: `/${string}`,
+    options: RequestOptions = {},
+): Promise<T | undefined> {
+    const url = baseUrl() + path;
+    const headers = new Headers({ Accept: 'application/json' });
+    if (options.body !== undefined) {
+        headers.set('Content-Type', 'application/json');
+    }
+    if (options.bearer) {
+        headers.set('Authorization', `Bearer ${options.bearer}`);
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10_000);
+    try {
+        const response = await fetch(url, {
+            method: options.method ?? 'GET',
+            headers,
+            body:
+                options.body === undefined
+                    ? undefined
+                    : JSON.stringify(options.body),
+            signal: controller.signal,
+        });
+
+        if (response.status === 204) {
+            return undefined;
+        }
+
+        const payload: unknown = await response.json().catch(() => null);
+        if (!response.ok) {
+            const error =
+                payload && typeof payload === 'object'
+                    ? (payload as ErrorBody)
+                    : {};
+            const retryAfter = response.headers.get('Retry-After');
+            throw new ApiError(
+                response.status,
+                typeof error.code === 'string' ? error.code : 'request_failed',
+                typeof error.message === 'string'
+                    ? error.message
+                    : 'JFitness could not complete the request.',
+                error.errors,
+                retryAfter !== null && /^\d+$/.test(retryAfter)
+                    ? Number(retryAfter)
+                    : undefined,
+            );
+        }
+
+        if (!payload || typeof payload !== 'object' || !('data' in payload)) {
+            throw new ApiError(
+                response.status,
+                'invalid_response',
+                'JFitness returned an unexpected response.',
+            );
+        }
+
+        return payload.data as T;
+    } catch (error) {
+        if (error instanceof ApiError) {
+            throw error;
+        }
+
+        throw new ApiError(
+            0,
+            'network_error',
+            'JFitness could not be reached.',
+        );
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+export type MemberProfile = {
+    name: string;
+    number: string;
+    email: string;
+    email_verified: true;
+};
+
+export const api = {
+    requestJson,
+    async currentMember(bearer: string): Promise<MemberProfile> {
+        const profile = await requestJson<Partial<MemberProfile> | null>(
+            '/auth/me',
+            { bearer },
+        );
+        if (
+            profile?.email_verified !== true ||
+            typeof profile.name !== 'string' ||
+            typeof profile.number !== 'string' ||
+            typeof profile.email !== 'string'
+        ) {
+            throw new ApiError(
+                403,
+                'verification_required',
+                'A verified member account is required.',
+            );
+        }
+
+        return {
+            name: profile.name,
+            number: profile.number,
+            email: profile.email,
+            email_verified: true,
+        };
+    },
+};

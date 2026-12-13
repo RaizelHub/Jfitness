@@ -7,6 +7,7 @@ export default defineConfig(
         ignores: [
             'vendor/**',
             'public/**',
+            'mobile/**',
             'bootstrap/ssr/**',
             'resources/js/actions/**',
             'resources/js/routes/**',

@@ -1,5 +1,13 @@
 # Acceptance tests
 
+## Phase 06D verification executed on 2026-12-13
+
+- Phase 06C preflight passed 145 Laravel tests with 1,610 assertions on disposable PostgreSQL. The web production build, TypeScript, ESLint and Pint passed.
+- Expo SDK 58 passed all 20 Expo Doctor checks, SDK dependency validation, mobile TypeScript and ESLint. The production npm audit reported zero vulnerabilities after the SDK upgrade and scoped dependency updates.
+- Expo exported an Android Hermes bundle and the browser preview with the bundled brand assets and font. Expo configuration verified `com.jfitnessgym.mobile`, the official adaptive icon, development HTTP support and the standalone HTTPS policy. Both EAS profiles are configured for APK output.
+- Chrome exercised the welcome and four account screens at 320, 390 and 768 px. It verified password visibility, leading zeros in the OTP field, inactive submit actions, back navigation and the guest redirect from the member dashboard. The browser run recorded zero console errors and zero account requests.
+- The Android emulator displayed the native welcome and sign-in layouts using Expo Go 58.0.7. The final native check opened sign-in and verified the orange recovery link. NativeWind's interop dependency emitted an upstream ImageBackground deprecation warning. A standalone signed APK remains pending an authorized EAS project and Android signing setup.
+
 ## Phase 06C verification executed on 2026-12-13
 
 - The full Laravel suite passed 145 tests with 1,610 assertions on disposable PostgreSQL. The ten new mobile feature tests exercise bearer scope and expiry, OTP use and expiry, recovery, account restrictions, current prices, private proofs, ownership, authenticated QR images, and booking and attendance rules. The suite also exercised existing admin payment and attendance actions.

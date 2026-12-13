@@ -15,6 +15,7 @@
 | 06B.3 | No implementation or acceptance record in the repo    |
 | 06B.4 | Official Gym Branding and Frontend Redesign           |
 | 06C   | Versioned Member REST API                             |
+| 06D   | Android Member App Foundation                         |
 | 07    | Daily Sales Reporting                                 |
 | 08    | Equipment Management and Scan to Learn                |
 | 09    | Equipment Issue Reporting and Maintenance             |
