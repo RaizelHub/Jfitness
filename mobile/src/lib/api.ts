@@ -52,10 +52,12 @@ function baseUrl(): string {
     );
 }
 
-async function requestJson<T>(
+async function request<T>(
     path: `/${string}`,
     options: RequestOptions = {},
-): Promise<T | undefined> {
+): Promise<
+    { data: T; meta?: { current_page: number; last_page: number } } | undefined
+> {
     const url = baseUrl() + path;
     const headers = new Headers({ Accept: 'application/json' });
     if (options.body !== undefined) {
@@ -110,7 +112,10 @@ async function requestJson<T>(
             );
         }
 
-        return payload.data as T;
+        return payload as {
+            data: T;
+            meta?: { current_page: number; last_page: number };
+        };
     } catch (error) {
         if (error instanceof ApiError) {
             throw error;
@@ -124,6 +129,25 @@ async function requestJson<T>(
     } finally {
         clearTimeout(timer);
     }
+}
+
+export async function requestJson<T>(
+    path: `/${string}`,
+    options?: RequestOptions,
+) {
+    return (await request<T>(path, options))?.data;
+}
+
+export async function requestPage<T>(path: `/${string}`, bearer: string) {
+    const response = await request<T[]>(path, { bearer });
+    if (!response?.meta || !Array.isArray(response.data)) {
+        throw new ApiError(
+            200,
+            'invalid_response',
+            'JFitness returned an unexpected response.',
+        );
+    }
+    return { items: response.data, ...response.meta };
 }
 
 export type MemberProfile = {

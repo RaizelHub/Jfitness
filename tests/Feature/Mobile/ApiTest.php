@@ -129,7 +129,10 @@ it('preserves official display rates and uses server quotes and review for purch
     $digital = PaymentMethod::create(['channel' => 'gcash', 'name' => 'Synthetic GCash', 'active' => true, 'requires_reference' => true, 'requires_evidence' => true, 'unique_reference' => true]);
     PaymentMethod::create(['channel' => 'cash', 'name' => 'Synthetic cash', 'active' => true]);
 
-    $this->getJson('/api/v1/dashboard', mobileHeaders($token))->assertOk()->assertJsonPath('data.membership_status', 'none');
+    $this->getJson('/api/v1/dashboard', mobileHeaders())->assertUnauthorized();
+    $this->getJson('/api/v1/dashboard', mobileHeaders($token))->assertOk()->assertJsonPath('data.membership_status', 'none')
+        ->assertJsonPath('data.current_membership', null)
+        ->assertJsonPath('data.pending_request', null);
     $this->getJson('/api/v1/gym-rates', mobileHeaders($token))->assertOk()->assertJsonCount(6, 'data.advertised_rates')
         ->assertJsonPath('data.advertised_rates.2', ['name' => 'Non-Member, 1st and 2nd payment', 'amount_cents' => 60000]);
     $this->getJson('/api/v1/offerings?per_page=1', mobileHeaders($token))->assertOk()->assertJsonPath('meta.per_page', 1)
@@ -144,6 +147,9 @@ it('preserves official display rates and uses server quotes and review for purch
     $this->postJson($purchasePath, [...$input, 'purpose' => 'renewal'], mobileHeaders($token))->assertUnprocessable()->assertJsonValidationErrors('purpose');
     $purchase = $this->postJson($purchasePath, $input, mobileHeaders($token))->assertCreated()
         ->assertJsonPath('data.total_cents', 50000)->assertJsonPath('data.status', 'pending_payment')->json('data.id');
+    $this->getJson('/api/v1/dashboard', mobileHeaders($token))->assertOk()
+        ->assertJsonPath('data.current_membership', null)->assertJsonPath('data.pending_request.id', $purchase)
+        ->assertJsonPath('data.latest_payment', null);
     $this->postJson($purchasePath, $input, mobileHeaders($token))->assertUnprocessable()->assertJsonValidationErrors('price_option');
     $this->getJson('/api/v1/membership/requests', mobileHeaders($otherToken))->assertOk()->assertJsonCount(0, 'data');
     $this->getJson('/api/v1/payment-methods', mobileHeaders($token))->assertOk()->assertJsonPath('data.methods.0.id', $digital->id)->assertJsonCount(1, 'data.methods');
@@ -163,6 +169,13 @@ it('preserves official display rates and uses server quotes and review for purch
     expect(Storage::disk('payment_evidence')->allFiles())->toHaveCount(1);
     $this->getJson('/api/v1/payments/'.$payment, mobileHeaders($otherToken))->assertNotFound();
     $this->getJson('/api/v1/payments', mobileHeaders($token))->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/dashboard', mobileHeaders($token))->assertOk()
+        ->assertJsonPath('data.latest_payment.status', 'pending')->assertJsonMissingPath('data.latest_payment.evidence_path')
+        ->assertJsonPath('data.pending_request.latest_payment_status', 'pending');
+    $this->getJson('/api/v1/membership/requests', mobileHeaders($token))->assertOk()
+        ->assertJsonPath('data.0.latest_payment_status', 'pending');
+    $this->getJson('/api/v1/dashboard', mobileHeaders($otherToken))->assertOk()
+        ->assertJsonPath('data.pending_request', null)->assertJsonPath('data.latest_payment', null);
     $this->getJson('/api/v1/receipts', mobileHeaders($token))->assertOk()->assertJsonCount(0, 'data');
 
     mobileHeaders();
@@ -174,6 +187,16 @@ it('preserves official display rates and uses server quotes and review for purch
         ->assertJsonPath('data.amount_cents', 50000)->assertJsonMissingPath('data.verifier')->assertJsonMissingPath('data.snapshot');
     $this->getJson('/api/v1/membership/history', mobileHeaders($token))->assertOk()->assertJsonPath('data.0.service_type', 'membership');
     $this->getJson('/api/v1/membership', mobileHeaders($token))->assertOk()->assertJsonPath('data.status', 'active');
+    $term = $member->member->terms()->sole();
+    $this->travelTo($term->expires_at->subHours(25));
+    $token = mobileMemberToken($member);
+    $this->getJson('/api/v1/dashboard', mobileHeaders($token))->assertOk()
+        ->assertJsonPath('data.current_membership.status', 'active')->assertJsonPath('data.current_membership.remaining_days', 2);
+    $this->travelTo($term->expires_at);
+    $token = mobileMemberToken($member);
+    $this->getJson('/api/v1/membership', mobileHeaders($token))->assertOk()
+        ->assertJsonPath('data.status', 'expired')->assertJsonPath('data.current_membership.remaining_days', 0);
+    $this->getJson('/api/v1/offerings/'.$offering->id, mobileHeaders($token))->assertOk()->assertJsonPath('data.can_renew', true);
     $this->postJson($purchasePath, [...$input, 'purpose' => 'renewal'], mobileHeaders($token))->assertCreated()->assertJsonPath('data.purpose', 'renewal');
 });
 
@@ -234,6 +257,11 @@ it('keeps training reservations separate from gym entry and only deducts for aut
     $this->getJson($slotPath, mobileHeaders($token))->assertOk()->assertJsonPath('data.session.spots_remaining', 2);
     $this->postJson($slotPath.'/bookings', [], mobileHeaders($otherToken))->assertUnprocessable()->assertJsonValidationErrors('booking');
     $booking = $this->postJson($slotPath.'/bookings', [], mobileHeaders($token))->assertCreated()->assertJsonMissingPath('data.session.coach')->json('data.id');
+    $this->getJson('/api/v1/dashboard', mobileHeaders($token))->assertOk()
+        ->assertJsonPath('data.prepaid_sessions_remaining', 2)->assertJsonPath('data.upcoming_bookings.0.id', $slot->id)
+        ->assertJsonMissingPath('data.upcoming_bookings.0.coach_profile_id')->assertJsonMissingPath('data.upcoming_bookings.0.coach');
+    $this->getJson('/api/v1/dashboard', mobileHeaders($otherToken))->assertOk()
+        ->assertJsonPath('data.prepaid_sessions_remaining', 0)->assertJsonCount(0, 'data.upcoming_bookings');
     $this->postJson($slotPath.'/bookings', [], mobileHeaders($token))->assertOk()->assertJsonPath('data.id', $booking);
     $this->postJson('/api/v1/training/sessions/'.$overlap->id.'/bookings', [], mobileHeaders($token))->assertUnprocessable()->assertJsonValidationErrors('booking');
     $this->getJson('/api/v1/training/prepaid-balances', mobileHeaders($token))->assertOk()->assertJsonPath('data.0.credits_remaining', 2)

@@ -62,7 +62,7 @@ All routes in this table require a verified member bearer. Paths are relative to
 | Method and path                              | Result                                                                                                               |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `GET /profile`                               | Name, email, membership number and verification status for the current account.                                      |
-| `GET /dashboard`                             | Own profile, membership state, visit count and recent visits.                                                        |
+| `GET /dashboard`                             | Own profile, membership, prepaid balance, bookings, visits and payment summaries.                                    |
 | `GET /gym-rates`                             | Official advertised rates and real active rate categories, including approval for the requesting member.             |
 | `GET /offerings`                             | Current published, bookable membership offerings and day passes. Paginated.                                          |
 | `GET /offerings/{offering}`                  | Offering, eligible price options, renewal eligibility and pending-request state.                                     |
@@ -88,6 +88,8 @@ All routes in this table require a verified member bearer. Paths are relative to
 | `GET /training/prepaid-balances`             | Own balances, validity, granted, remaining, held and unreserved credits. Paginated.                                  |
 
 Consult the prices returned by the offering endpoint before creating a purchase. The advertised rates are ₱200 Yearly Membership, ₱500 Monthly, ₱600 Non-Member, 1st and 2nd payment, ₱60 Regular Session, ₱50 College and ₱40 High School. The poster wording remains intact. Purchases and renewals use the database quote and existing eligibility rules. Send centavos as integers. Server timestamps are UTC, and calendar business dates follow Asia/Manila.
+
+Dashboard and membership term summaries return `remaining_days` as the remaining duration rounded up to whole 24-hour days. It is zero at expiry and null before a term starts. The app displays a reminder at seven days or fewer and keeps the account and renewal screens available after expiration. The dashboard total `prepaid_sessions_remaining` sums active packages. Reserved sessions continue to count until attendance is confirmed. `upcoming_bookings` includes up to three upcoming, uncancelled reservations and contains only the booked session's ID, title and start time. Dashboard `pending_request` and list entries from `/membership/requests` expose each request's `latest_payment_status`. The dashboard's `latest_payment` summarizes the account's most recent payment. There is no announcements endpoint.
 
 ```json
 {

@@ -78,7 +78,7 @@ class MembershipController extends Controller
 
     public function requests(PageRequest $request): AnonymousResourceCollection
     {
-        return PurchaseResource::collection(MobileMember::account($request)->purchaseRequests()->latest('id')
+        return PurchaseResource::collection(MobileMember::account($request)->purchaseRequests()->with('latestPayment')->latest('id')
             ->paginate($request->size())->appends($request->safe()->only(['per_page'])));
     }
 

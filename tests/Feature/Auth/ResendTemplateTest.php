@@ -440,6 +440,7 @@ it('keeps a confirmed payment, receipt and membership intact when the queued rec
 });
 
 it('defers future membership activation and suppresses expiration where renewed coverage is continuous', function () {
+    $this->freezeSecond();
     config([
         'services.resend.templates.membership_activated' => 'activated-test',
         'services.resend.templates.membership_expiring' => 'expiring-test',

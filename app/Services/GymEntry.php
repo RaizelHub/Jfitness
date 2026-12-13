@@ -218,6 +218,7 @@ class GymEntry
             'name' => $term->snapshot['offering']['name'] ?? 'Gym entitlement',
             'service_type' => $term->service_type,
             'status' => $term->starts_at->gt($at) ? 'upcoming' : ($term->expires_at->gt($at) ? 'active' : 'expired'),
+            'remaining_days' => $term->starts_at->gt($at) ? null : (int) ceil(max(0, $at->diffInSeconds($term->expires_at)) / 86400),
             'starts_at' => $term->starts_at->toIso8601String(),
             'expires_at' => $term->expires_at->toIso8601String(),
         ];

@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -29,6 +29,7 @@ export default function RootLayout() {
     useEffect(() => {
         void restore();
         const subscription = AppState.addEventListener('change', (state) => {
+            focusManager.setFocused(state === 'active');
             const current = useSession.getState().session.status;
             if (
                 state === 'active' &&

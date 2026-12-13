@@ -43,6 +43,14 @@ The password broker mails an HTTPS URL at `/reset-password/{token}?email=…`. I
 
 Run the Laravel `email-auth` queue worker in an environment configured to deliver account email. Resend’s `onboarding@resend.dev` sender can deliver only to the Resend account owner. Verify a sending domain before delivering to members. [Resend setup](../docs/RESEND.md)
 
+## Dashboard and membership
+
+The dashboard shows the current term, remaining days and prepaid sessions, recent check-ins, upcoming bookings, and payment status from Laravel. Pull down to refresh on the dashboard, membership, or offering screens. The app also refreshes visible member queries on foregrounding. QR, payments, booking management, workouts, and Scan to Learn are marked Coming Soon.
+
+Membership shows current validity, term and pass history, official rates, approved discount categories, and published offerings. Choose a server-quoted price to create a purchase request. Where Laravel allows renewal, choose the request type as well. An expired membership can still be renewed when eligible. Created requests appear in the membership request list and await payment. Payment confirmation and membership activation remain admin actions. The mobile payment submission interface is scheduled for Phase 06F.3.
+
+The Phase 06F.1 Android emulator opened an active membership, submitted a renewal at the Laravel quote, displayed the pending request at a compact resolution, refreshed to an expired term, and recovered from an interrupted API connection. The smoke test used synthetic records on disposable PostgreSQL.
+
 ## Standalone Android APK
 
 The configured package is `com.jfitnessgym.mobile`. Confirm availability in the owner's publishing account before Play Store registration. The app icon uses the official padded mark for both the launcher and adaptive foreground. The native splash uses the full official logo on its original black field.

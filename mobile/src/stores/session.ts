@@ -172,7 +172,10 @@ export const useSession = create<SessionState>((set, get) => {
                         } catch {
                             apply({ status: 'unavailable' });
                         }
-                    } else {
+                    } else if (
+                        previous.status !== 'member' ||
+                        Date.parse(previous.expiresAt) <= Date.now()
+                    ) {
                         apply({ status: 'unavailable' });
                     }
                 }

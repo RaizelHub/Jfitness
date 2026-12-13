@@ -4,6 +4,7 @@
 - Keep the web admin in Inertia. The member app uses React Native, Expo and TypeScript with a Laravel REST API. Restrict web sign-in and dashboards to gym administrators. Keep the public website and password recovery available. Keep shared notification and business services independent of web controllers.
 - Keep the mobile member API under /api/v1. Use scoped Sanctum bearers, explicit response fields and the existing policies and transaction services. Update the [mobile API contract](docs/mobile-api.md) when endpoints change.
 - Keep the Android member app in `mobile/` with its own lockfile and Expo tooling. Build it against the versioned Laravel API. Store member and verification tokens only in SecureStore and use the [mobile setup and checks](mobile/README.md).
+- Use Laravel's membership dates, balances and price quotes in the Android dashboard and membership screens. Keep expired members eligible to sign in and review their options. Purchase and renewal requests await payment confirmation by gym staff.
 - Follow `docs/ROADMAP.md` and `docs/REQUIREMENTS.md` for phase boundaries. Keep routes role-scoped and protect record access with policies.
 - Store timestamps in UTC and use `Asia/Manila` for business dates. Use exact arithmetic and transactional writes for financial features.
 - Use synthetic development records. Keep credentials, production data and verification codes out of Git and artifacts. Keep private evidence outside the public web root.

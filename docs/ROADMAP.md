@@ -17,6 +17,7 @@
 | 06C   | Versioned Member REST API                             |
 | 06D   | Android Member App Foundation                         |
 | 06E   | Android Registration, Sign-in, and Email Verification |
+| 06F.1 | Android Member Dashboard and Membership Management    |
 | 07    | Daily Sales Reporting                                 |
 | 08    | Equipment Management and Scan to Learn                |
 | 09    | Equipment Issue Reporting and Maintenance             |
