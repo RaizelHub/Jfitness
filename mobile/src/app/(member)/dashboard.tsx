@@ -2,11 +2,13 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import { BrandLogo } from '@/components/brand-logo';
+import { ActionButton } from '@/components/action-button';
 import { useSession } from '@/stores/session';
 import colors from '@/theme/colors.json';
 
 export default function MemberDashboard() {
     const session = useSession((state) => state.session);
+    const signOut = useSession((state) => state.signOut);
     if (session.status !== 'member') {
         return null;
     }
@@ -33,18 +35,11 @@ export default function MemberDashboard() {
                             </Text>
                         </View>
                     </View>
-                    <View className="border-line gap-2 border-t pt-5">
-                        <Text
-                            accessibilityRole="header"
-                            className="text-ink text-lg font-bold"
-                        >
-                            Membership and activity
-                        </Text>
-                        <Text className="text-base leading-6 text-muted">
-                            Membership tools will be available in a later app
-                            update.
-                        </Text>
-                    </View>
+                    <ActionButton
+                        label="Sign out"
+                        variant="outline"
+                        onPress={() => void signOut()}
+                    />
                 </View>
             </ScrollView>
         </SafeAreaView>

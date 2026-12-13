@@ -40,7 +40,7 @@ Aggregate authorized check-ins by weekday and hour. Show Quiet, Moderate or Busy
 ## Non-functional requirements and limits
 
 - Use a single-site Laravel application and shared database for both interfaces. Keep server-side validation and authorization authoritative.
-- Provide accessible responsive controls, keyboard navigation and clear loading, empty, error and success states. Plan the member mobile app in React Native, Expo and TypeScript with Laravel REST endpoints. Keep the current member web portal available.
+- Provide accessible responsive controls, keyboard navigation and clear loading, empty, error and success states. Build the member app in React Native, Expo and TypeScript with Laravel REST endpoints. Limit the web dashboard to gym administrators and keep public password recovery available.
 - Plan limited offline display for the member QR card. Exclude receipts and payment evidence from offline caches. Test camera access on physical devices in the appropriate secure context.
 - Use synthetic records in development, private storage for evidence, verified backups for recovery and an isolated PostgreSQL database for automated tests.
 - Phase 04 covers manual payment review, membership and day-pass fulfillment under an approved policy, and internal receipts. Phase 07 will cover daily sales reporting.

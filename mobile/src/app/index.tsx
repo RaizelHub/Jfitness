@@ -1,4 +1,5 @@
-import { Redirect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { ActionButton } from '@/components/action-button';
 import { BrandLogo } from '@/components/brand-logo';
@@ -6,20 +7,32 @@ import { useSession } from '@/stores/session';
 import colors from '@/theme/colors.json';
 
 export default function IndexScreen() {
-    const status = useSession((state) => state.session.status);
+    const session = useSession((state) => state.session);
+    const { status } = session;
+    const router = useRouter();
     const restore = useSession((state) => state.restore);
+    const signOut = useSession((state) => state.signOut);
 
-    if (status === 'member') {
-        return <Redirect href="/dashboard" />;
-    }
-    if (status === 'guest') {
-        return <Redirect href="/welcome" />;
-    }
+    const destination =
+        status === 'member'
+            ? '/dashboard'
+            : status === 'verification'
+              ? '/verify-email'
+              : status === 'guest'
+                ? session.signIn
+                    ? '/login'
+                    : '/welcome'
+                : undefined;
+    useFocusEffect(
+        useCallback(() => {
+            if (destination) router.navigate(destination);
+        }, [destination, router]),
+    );
 
     return (
         <View className="bg-canvas flex-1 items-center justify-center gap-5 px-6">
             <BrandLogo height={104} />
-            {status === 'restoring' ? (
+            {status !== 'unavailable' ? (
                 <ActivityIndicator
                     accessibilityLabel="Loading JFitness"
                     color={colors.orange}
@@ -38,6 +51,11 @@ export default function IndexScreen() {
                     <ActionButton
                         label="Try again"
                         onPress={() => void restore()}
+                    />
+                    <ActionButton
+                        label="Clear session"
+                        variant="outline"
+                        onPress={() => void signOut()}
                     />
                 </View>
             )}

@@ -16,6 +16,7 @@
 | 06B.4 | Official Gym Branding and Frontend Redesign           |
 | 06C   | Versioned Member REST API                             |
 | 06D   | Android Member App Foundation                         |
+| 06E   | Android Registration, Sign-in, and Email Verification |
 | 07    | Daily Sales Reporting                                 |
 | 08    | Equipment Management and Scan to Learn                |
 | 09    | Equipment Issue Reporting and Maintenance             |
@@ -24,7 +25,7 @@
 | 12    | Security, Testing, and Quality Assurance              |
 | 13    | Deployment and Client Handover                        |
 
-Phase 06B.2 adds transactional email workflows and prepares reminder entry points. Automated scheduling and the React Native member app are future work. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before enabling the workflows they affect.
+Phase 06B.2 adds transactional email workflows and prepares reminder entry points. Automated scheduling and Android membership, payment, and booking screens are future work. Resolve the client decisions in the [requirements](REQUIREMENTS.md) before enabling the workflows they affect.
 
 ## Future trainer scope
 

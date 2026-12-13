@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Link, useRouter, type Href } from 'expo-router';
 import type { PropsWithChildren, ReactNode } from 'react';
 import {
+    ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
     Pressable,
@@ -22,6 +23,12 @@ type AuthProps = PropsWithChildren<{
     action: string;
     backTo?: Href;
     footer?: ReactNode;
+    busy?: boolean;
+    disabled?: boolean;
+    error?: string;
+    notice?: string;
+    onBack?: () => void;
+    onSubmit?: () => void;
 }>;
 
 export function AuthScreen({
@@ -30,6 +37,12 @@ export function AuthScreen({
     action,
     backTo = '/welcome',
     footer,
+    busy,
+    disabled,
+    error,
+    notice,
+    onBack,
+    onSubmit,
     children,
 }: AuthProps) {
     const router = useRouter();
@@ -48,11 +61,15 @@ export function AuthScreen({
                         <View className="min-h-16 flex-row items-center justify-between py-2">
                             <Pressable
                                 accessibilityRole="button"
+                                accessibilityState={{ disabled: busy }}
                                 className="min-h-12 flex-row items-center gap-1 pr-4 active:opacity-70"
-                                onPress={() =>
-                                    router.canGoBack()
-                                        ? router.back()
-                                        : router.replace(backTo)
+                                disabled={busy}
+                                onPress={
+                                    onBack ??
+                                    (() =>
+                                        router.canGoBack()
+                                            ? router.back()
+                                            : router.replace(backTo))
                                 }
                             >
                                 <Icon
@@ -93,10 +110,37 @@ export function AuthScreen({
                         <View className="mt-6 gap-4">{children}</View>
 
                         <View className="mt-6 gap-3">
-                            <ActionButton label={action} disabled arrow />
-                            <Text className="text-center text-sm text-muted">
-                                Account connection is coming in the next phase.
-                            </Text>
+                            {error ? (
+                                <Text
+                                    accessibilityRole="alert"
+                                    accessibilityLiveRegion="polite"
+                                    className="text-orange text-sm"
+                                >
+                                    {error}
+                                </Text>
+                            ) : null}
+                            {notice ? (
+                                <Text
+                                    accessibilityLiveRegion="polite"
+                                    className="text-ink text-sm"
+                                >
+                                    {notice}
+                                </Text>
+                            ) : null}
+                            {onSubmit ? (
+                                <ActionButton
+                                    label={busy ? 'Please wait' : action}
+                                    disabled={busy || disabled}
+                                    arrow={!busy}
+                                    onPress={onSubmit}
+                                />
+                            ) : null}
+                            {busy ? (
+                                <ActivityIndicator
+                                    color={colors.orange}
+                                    accessibilityLabel="Request in progress"
+                                />
+                            ) : null}
                         </View>
                         {footer && (
                             <View className="border-line mt-5 items-center border-t pt-4">

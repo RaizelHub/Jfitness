@@ -1,10 +1,10 @@
 # JFitness
 
-JFitness is a gym management and monitoring system for JFitness Gym in Malaybalay City, Bukidnon. It will support membership management, session tracking and daily sales reporting through a shared Laravel application with a mobile-first member portal and a desktop-oriented admin area.
+JFitness is a gym management and monitoring system for JFitness Gym in Malaybalay City, Bukidnon. It will support membership management, session tracking and daily sales reporting through a shared Laravel application with the Android member app and web admin dashboard.
 
 JFitness uses Supabase PostgreSQL for the member and admin portals, including payments, membership QR cards and visit history.
 
-The Android member app foundation uses React Native, Expo and TypeScript with Laravel REST endpoints. The web member portal and Inertia admin dashboard remain available. [Mobile setup](mobile/README.md)
+Members use the React Native Android app for account registration, email verification and sign-in. Administrators use the Inertia web dashboard. The public site provides gym information, rates, APK distribution when configured, and password recovery. [Mobile setup](mobile/README.md)
 
 ## Technology and prerequisites
 

@@ -6,6 +6,23 @@ const allowDevelopmentHttp =
     (!process.env.EAS_BUILD_PROFILE ||
         process.env.EAS_BUILD_PROFILE === 'development');
 
+function appLinkHost() {
+    try {
+        const url = new URL(process.env.EXPO_PUBLIC_API_URL ?? '');
+        if (
+            url.protocol === 'https:' &&
+            !url.port &&
+            !url.username &&
+            !url.password
+        )
+            return url.hostname;
+    } catch {
+        return undefined;
+    }
+}
+
+const recoveryHost = appLinkHost();
+
 const config: ExpoConfig = {
     name: 'JFitness',
     slug: 'jfitness-mobile',
@@ -19,6 +36,22 @@ const config: ExpoConfig = {
     android: {
         package: 'com.jfitnessgym.mobile',
         versionCode: 1,
+        intentFilters: recoveryHost
+            ? [
+                  {
+                      action: 'VIEW',
+                      autoVerify: true,
+                      category: ['BROWSABLE', 'DEFAULT'],
+                      data: [
+                          {
+                              scheme: 'https',
+                              host: recoveryHost,
+                              pathPrefix: '/reset-password/',
+                          },
+                      ],
+                  },
+              ]
+            : undefined,
         adaptiveIcon: {
             foregroundImage: './assets/brand/app-icon.png',
             backgroundColor: '#000000',

@@ -35,6 +35,7 @@ function readToken(value: string): StoredToken | null {
 }
 
 export const secureTokens = {
+    available: SecureStore.isAvailableAsync,
     async read(scope: TokenScope): Promise<StoredToken | null> {
         if (!(await SecureStore.isAvailableAsync())) {
             return null;

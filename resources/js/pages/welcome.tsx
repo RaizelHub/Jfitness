@@ -25,8 +25,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { pesos } from '@/lib/membership';
-import { dashboard, login, register } from '@/routes';
-import { offering as memberOffering } from '@/routes/member/membership';
+import { dashboard, login } from '@/routes';
 
 const navigation = [
     ['Home', 'home'],
@@ -37,7 +36,7 @@ const navigation = [
     ['Contact', 'contact'],
 ];
 
-const available = [
+const mobileFeatures = [
     {
         icon: CreditCard,
         title: 'Digital memberships',
@@ -86,16 +85,10 @@ type AndroidRelease = {
     information: string | null;
 };
 
-function PublicNavigation({
-    signedIn,
-    accountLabel,
-}: {
-    signedIn: boolean;
-    accountLabel: string;
-}) {
+function PublicNavigation({ signedIn }: { signedIn: boolean }) {
     const [open, setOpen] = useState(false);
     const selectedSection = useRef<string | null>(null);
-    const accountUrl = signedIn ? dashboard() : register();
+    const accountUrl = signedIn ? dashboard() : login();
 
     return (
         <header className="site-header">
@@ -118,14 +111,9 @@ function PublicNavigation({
                     </ul>
                 </nav>
                 <div className="hidden items-center gap-5 xl:flex">
-                    {!signedIn && (
-                        <Link href={login()} className="site-nav-link">
-                            Login
-                        </Link>
-                    )}
                     <Button asChild className="h-11 font-bold">
                         <Link href={accountUrl}>
-                            {signedIn ? accountLabel : 'Join Now'}
+                            {signedIn ? 'Admin dashboard' : 'Admin Login'}
                             <ArrowRight aria-hidden />
                         </Link>
                     </Button>
@@ -189,21 +177,12 @@ function PublicNavigation({
                                 ))}
                             </ul>
                         </nav>
-                        {!signedIn && (
-                            <SheetClose asChild>
-                                <Button
-                                    asChild
-                                    variant="outline"
-                                    className="h-11"
-                                >
-                                    <Link href={login()}>Login</Link>
-                                </Button>
-                            </SheetClose>
-                        )}
                         <SheetClose asChild>
                             <Button asChild className="h-11">
                                 <Link href={accountUrl}>
-                                    {signedIn ? accountLabel : 'Join Now'}
+                                    {signedIn
+                                        ? 'Admin dashboard'
+                                        : 'Admin Login'}
                                     <ArrowRight aria-hidden />
                                 </Link>
                             </Button>
@@ -225,9 +204,7 @@ export default function Welcome({
     androidRelease: AndroidRelease | null;
 }) {
     const { auth } = usePage().props;
-    const signedIn = Boolean(auth.user);
-    const accountLabel =
-        auth.user?.role === 'admin' ? 'Admin dashboard' : 'Member portal';
+    const signedIn = auth.user?.role === 'admin';
 
     return (
         <div
@@ -247,7 +224,7 @@ export default function Welcome({
             <a className="skip-link" href="#main-content">
                 Skip to content
             </a>
-            <PublicNavigation signedIn={signedIn} accountLabel={accountLabel} />
+            <PublicNavigation signedIn={signedIn} />
 
             <main id="main-content" tabIndex={-1}>
                 <section className="site-hero relative isolate overflow-hidden">
@@ -277,12 +254,10 @@ export default function Welcome({
                                 size="lg"
                                 className="h-12 font-bold"
                             >
-                                <Link
-                                    href={signedIn ? dashboard() : register()}
-                                >
-                                    {signedIn ? accountLabel : 'Join JFitness'}
+                                <a href="#mobile-app">
+                                    Get the Android app
                                     <ArrowRight aria-hidden />
-                                </Link>
+                                </a>
                             </Button>
                             <Button
                                 asChild
@@ -372,19 +347,7 @@ export default function Welcome({
                                     <ul className="mt-3 divide-y border-y">
                                         {offerings.map((plan) => (
                                             <li key={plan.id}>
-                                                <Link
-                                                    className="site-offering"
-                                                    href={
-                                                        auth.user?.role ===
-                                                        'member'
-                                                            ? memberOffering(
-                                                                  plan.id,
-                                                              )
-                                                            : auth.user
-                                                              ? dashboard()
-                                                              : login()
-                                                    }
-                                                >
+                                                <div className="site-offering">
                                                     <span className="min-w-0 wrap-break-word">
                                                         {plan.name}
                                                     </span>
@@ -392,12 +355,8 @@ export default function Welcome({
                                                         {pesos(
                                                             plan.base_price_cents,
                                                         )}
-                                                        <ArrowRight
-                                                            size={15}
-                                                            aria-hidden
-                                                        />
                                                     </span>
-                                                </Link>
+                                                </div>
                                             </li>
                                         ))}
                                     </ul>
@@ -409,7 +368,9 @@ export default function Welcome({
 
                 <section id="features" tabIndex={-1} className="site-section">
                     <div className="site-container">
-                        <h2 className="site-title">Your gym, online.</h2>
+                        <h2 className="site-title">
+                            Planned member app features
+                        </h2>
                         <div className="site-gallery mt-7 grid grid-cols-3 gap-2 sm:gap-4">
                             {gallery.map(([name, alt]) => (
                                 <img
@@ -425,7 +386,7 @@ export default function Welcome({
                             ))}
                         </div>
                         <div className="mt-8 grid gap-px overflow-hidden border bg-border sm:grid-cols-2 lg:grid-cols-4">
-                            {available.map(
+                            {mobileFeatures.map(
                                 ({ icon: Icon, title, description }) => (
                                     <article
                                         key={title}
@@ -479,9 +440,9 @@ export default function Welcome({
                                 JFitness on your phone.
                             </h2>
                             <p className="site-description mt-4">
-                                The planned JFitness Android app will bring
-                                memberships, your QR card and bookings to your
-                                phone.
+                                Create and verify a member account in the
+                                JFitness Android app. Memberships, QR cards and
+                                bookings are planned for future updates.
                             </p>
                             {androidRelease ? (
                                 <div className="mt-6">
@@ -580,7 +541,7 @@ export default function Welcome({
                             className="site-nav-link"
                             href={signedIn ? dashboard() : login()}
                         >
-                            {signedIn ? accountLabel : 'Login'}
+                            {signedIn ? 'Admin dashboard' : 'Admin Login'}
                         </Link>
                     </nav>
                 </div>

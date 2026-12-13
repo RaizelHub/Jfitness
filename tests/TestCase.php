@@ -18,6 +18,9 @@ abstract class TestCase extends BaseTestCase
             throw new RuntimeException('Use an uncached loopback PostgreSQL connection with a disposable jfitness_test_<12 hex> database.');
         }
 
+        // Historical portal regression tests exercise the retained web workflows explicitly.
+        config(['jfitness.legacy_member_web' => true]);
+
         return $app;
     }
 

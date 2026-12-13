@@ -1,6 +1,6 @@
 # JFitness Mobile REST API v1
 
-The API serves the member application through Laravel and Supabase PostgreSQL. The web member portal and admin continue to use session authentication. Mobile requests use Sanctum bearer tokens with endpoint-specific permissions. [Laravel Sanctum](https://laravel.com/docs/13.x/sanctum)
+The API serves the member application through Laravel and Supabase PostgreSQL. The Inertia admin dashboard uses web session authentication. Members authenticate in the Android app. Web password recovery stays public. Mobile requests use Sanctum bearer tokens with endpoint-specific permissions. [Laravel Sanctum](https://laravel.com/docs/13.x/sanctum)
 
 ## Base URL
 
@@ -30,7 +30,7 @@ Use `Accept: application/json` and `Content-Type: application/json` on JSON requ
 | `POST /auth/logout`          | Either       | Empty body. Returns `204` and revokes the bearer used for this request.                                                                                                                                                                                                       |
 | `GET /auth/me`               | Member       | Returns the verified member's own profile.                                                                                                                                                                                                                                    |
 
-Use the same Laravel password rules as the web portal. Account creation and reset accept passwords of at most 72 bytes. The login and registration endpoints are rate limited by IP and normalized email. Verification codes expire after 10 minutes, allow five attempts per code, and are consumed once. Resending has the existing 60-second cooldown and account limit.
+Use the shared Laravel password rules. Account creation and reset accept passwords of at most 72 bytes. The login and registration endpoints are rate limited by IP and normalized email. Verification codes expire after 10 minutes, allow five attempts per code, and are consumed once. Resending has the existing 60-second cooldown and account limit.
 
 A verification token expires after **10 minutes** and cannot open member modules. Successful verification revokes verification tokens. A member token expires after **30 days**. At expiry, sign in again. Logout revokes one token. A password reset revokes all of the account's mobile tokens, and email, password, role and authenticator changes revoke existing tokens. Archived members cannot use the API. Administrator accounts are restricted to the existing web flows.
 
@@ -133,6 +133,6 @@ Successful JSON responses have a `data` property. Paginated endpoints provide `d
 | `429`       | `rate_limited` or `verification_unavailable`. Honor the `Retry-After` header when present.         |
 | `5xx`       | `server_error`.                                                                                    |
 
-Store the bearer in platform secure storage, such as Expo SecureStore in the future client. Keep verification tokens separate from member tokens. Remove credentials from storage on logout or expiration. Fetch the QR SVG with the authenticated API client and render the response in memory. Avoid caching, sharing or logging it. The image encodes the scannable membership identifier, so handle it like a card presented at the front desk. For resets, use the existing HTTPS email link and hosted reset page until the mobile app has an approved association for receiving reset links.
+The Android client stores verification and member tokens separately in Expo SecureStore. It checks the active member token with `GET /auth/me` at startup and on foregrounding, clears private data on logout, and requires sign-in again after expiry or revocation. Fetch the QR SVG with the authenticated API client and render the response in memory. Avoid caching, sharing or logging it. The image encodes the scannable membership identifier, so handle it like a card presented at the front desk. The HTTPS email link uses the Laravel reset page as a fallback. Android can take over when the same HTTPS origin is verified for the signed app. [Mobile setup](../mobile/README.md)
 
 The [Postman collection](mobile-api.postman_collection.json) groups the endpoints. Set its base URL and supply synthetic fixture IDs and local tokens through a private Postman environment. Select a local synthetic image when running the multipart request. Test tokens and OTPs belong in local tooling only.

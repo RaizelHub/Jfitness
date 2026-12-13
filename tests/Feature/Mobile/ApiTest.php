@@ -320,6 +320,7 @@ it('cannot use mobile login as a way around enrolled two-factor authentication',
 });
 
 it('consumes a reset link once and revokes every device token', function () {
+    config(['jfitness.legacy_member_web' => false]);
     Notification::fake();
     $member = User::factory()->create();
     $admin = User::factory()->admin()->create();
@@ -342,7 +343,10 @@ it('consumes a reset link once and revokes every device token', function () {
     $this->postJson('/api/v1/auth/reset-password', [...$form, 'email' => $admin->email, 'token' => $adminToken], mobileHeaders())
         ->assertUnprocessable()->assertJsonPath('code', 'invalid_reset_token');
 
-    $this->post('/login', ['email' => $member->email, 'password' => 'new-test-password'])->assertRedirect(route('member.dashboard'));
+    $this->post('/login', ['email' => $member->email, 'password' => 'new-test-password'])
+        ->assertSessionHasErrors('email');
+    $this->postJson('/api/v1/auth/login', [...mobileCredentials($member), 'password' => 'new-test-password'], mobileHeaders())
+        ->assertOk()->assertJsonPath('data.verification_required', false);
 });
 
 it('rejects production HTTP and returns a consistent API error for unknown routes', function () {

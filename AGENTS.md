@@ -1,7 +1,7 @@
 # Working on JFitness
 
 - Use the existing Laravel, Fortify, Inertia, React, TypeScript, Tailwind and shadcn/ui stack. Run business rules and authorization on the server.
-- Keep the web admin in Inertia. The planned member mobile app uses React Native, Expo and TypeScript with a Laravel REST API. Keep shared notification and business services independent of web controllers. The existing member web portal remains available during the transition.
+- Keep the web admin in Inertia. The member app uses React Native, Expo and TypeScript with a Laravel REST API. Restrict web sign-in and dashboards to gym administrators. Keep the public website and password recovery available. Keep shared notification and business services independent of web controllers.
 - Keep the mobile member API under /api/v1. Use scoped Sanctum bearers, explicit response fields and the existing policies and transaction services. Update the [mobile API contract](docs/mobile-api.md) when endpoints change.
 - Keep the Android member app in `mobile/` with its own lockfile and Expo tooling. Build it against the versioned Laravel API. Store member and verification tokens only in SecureStore and use the [mobile setup and checks](mobile/README.md).
 - Follow `docs/ROADMAP.md` and `docs/REQUIREMENTS.md` for phase boundaries. Keep routes role-scoped and protect record access with policies.

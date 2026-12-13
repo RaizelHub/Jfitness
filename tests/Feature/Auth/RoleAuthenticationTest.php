@@ -10,6 +10,27 @@ use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
 
+it('allows admin web login and public recovery while restricting members to the app', function () {
+    config(['jfitness.legacy_member_web' => false]);
+    $member = User::factory()->create();
+    $admin = User::factory()->admin()->create();
+
+    $this->get(route('register'))->assertNotFound();
+    $this->post(route('register.store'))->assertNotFound();
+    $this->get(route('password.request'))->assertOk();
+    $this->get(route('password.reset', ['token' => str_repeat('a', 64), 'email' => $member->email]))
+        ->assertOk()->assertHeader('Referrer-Policy', 'no-referrer');
+    $this->post(route('login.store'), ['email' => $member->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
+    $this->assertGuest();
+
+    $this->actingAs($member)->get(route('member.dashboard'))->assertRedirect(route('home'));
+    $this->assertGuest();
+    $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'password'])
+        ->assertRedirect(route('admin.dashboard'));
+    $this->assertAuthenticatedAs($admin);
+});
+
 it('ignores a supplied role and verification date during public registration', function () {
     $this->post(route('register.store'), [
         'name' => 'Member',

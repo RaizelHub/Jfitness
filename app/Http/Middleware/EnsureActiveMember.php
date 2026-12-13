@@ -15,6 +15,17 @@ class EnsureActiveMember
     {
         $user = $request->user();
 
+        if (! config('jfitness.legacy_member_web', false)) {
+            abort_if($request->routeIs('register', 'register.store'), 404);
+            if ($user?->role === UserRole::Member) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return $request->expectsJson() ? response()->json(['message' => 'This area is for gym administrators.'], 403) : to_route('home');
+            }
+        }
+
         if ($user?->role === UserRole::Member && $user->member()->whereNotNull('archived_at')->exists()) {
             Auth::logout();
             $request->session()->invalidate();
