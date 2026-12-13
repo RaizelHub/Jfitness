@@ -101,6 +101,20 @@ export default function CameraScanner({
             }
 
             current.stream = stream;
+            for (const track of stream.getVideoTracks()) {
+                track.addEventListener(
+                    'ended',
+                    () => {
+                        if (version !== current.version) return;
+                        stop();
+                        setError(
+                            'The camera disconnected. Reconnect it or use a member number or USB scanner.',
+                        );
+                        onSelection('');
+                    },
+                    { once: true },
+                );
+            }
             void navigator.mediaDevices
                 .enumerateDevices()
                 .then((devices) => {

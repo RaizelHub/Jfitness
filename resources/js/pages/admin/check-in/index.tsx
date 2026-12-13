@@ -110,7 +110,7 @@ export default function CheckIn({
     useEffect(() => () => inFlight.current?.abort(), []);
 
     async function inspect(raw: string, forcedMethod?: CheckInMethod) {
-        if (inFlight.current) return;
+        if (inFlight.current || draft || decision) return;
         const identifier = raw.trim();
         if (!identifier) return;
 
@@ -122,6 +122,7 @@ export default function CheckIn({
 
         inFlight.current = abort;
         setError('');
+        setLabel('');
         setPending(true);
         setIdentity(null);
         setDecision(null);
@@ -254,6 +255,8 @@ export default function CheckIn({
                             value={label}
                             maxLength={256}
                             autoComplete="off"
+                            autoCapitalize="off"
+                            spellCheck={false}
                             placeholder="JF-…"
                             onChange={(event) =>
                                 setLabel(event.currentTarget.value)
@@ -262,7 +265,7 @@ export default function CheckIn({
                         />
                         <Button
                             className="min-h-11"
-                            disabled={pending}
+                            disabled={pending || Boolean(draft || decision)}
                             type="submit"
                         >
                             <ScanLine aria-hidden /> Find member

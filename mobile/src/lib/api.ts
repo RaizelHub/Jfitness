@@ -55,11 +55,12 @@ function baseUrl(): string {
 async function request<T>(
     path: `/${string}`,
     options: RequestOptions = {},
+    accept = 'application/json',
 ): Promise<
     { data: T; meta?: { current_page: number; last_page: number } } | undefined
 > {
     const url = baseUrl() + path;
-    const headers = new Headers({ Accept: 'application/json' });
+    const headers = new Headers({ Accept: accept });
     if (options.body !== undefined) {
         headers.set('Content-Type', 'application/json');
     }
@@ -82,6 +83,22 @@ async function request<T>(
 
         if (response.status === 204) {
             return undefined;
+        }
+
+        if (response.ok && accept === 'image/svg+xml') {
+            const svg = await response.text();
+            if (
+                !response.headers.get('Content-Type')?.startsWith(accept) ||
+                svg.length > 65_536 ||
+                !/<svg\s/.test(svg)
+            ) {
+                throw new ApiError(
+                    200,
+                    'invalid_response',
+                    'JFitness returned an invalid QR image.',
+                );
+            }
+            return { data: svg as T };
         }
 
         const payload: unknown = await response.json().catch(() => null);
@@ -159,6 +176,20 @@ export type MemberProfile = {
 
 export const api = {
     requestJson,
+    async membershipQrImage(bearer: string) {
+        const image = await request<string>(
+            '/qr-card/image',
+            { bearer },
+            'image/svg+xml',
+        );
+        if (!image)
+            throw new ApiError(
+                200,
+                'invalid_response',
+                'The QR image is unavailable.',
+            );
+        return image.data;
+    },
     async currentMember(bearer: string): Promise<MemberProfile> {
         const profile = await requestJson<Partial<MemberProfile> | null>(
             '/auth/me',

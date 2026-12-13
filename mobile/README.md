@@ -45,7 +45,9 @@ Run the Laravel `email-auth` queue worker in an environment configured to delive
 
 ## Dashboard and membership
 
-The dashboard shows the current term, remaining days and prepaid sessions, recent check-ins, upcoming bookings, and payment status from Laravel. Pull down to refresh on the dashboard, membership, or offering screens. The app also refreshes visible member queries on foregrounding. QR, payments, booking management, workouts, and Scan to Learn are marked Coming Soon.
+The dashboard shows the current term, remaining days and prepaid sessions, recent check-ins, upcoming bookings, and payment status from Laravel. Pull down to refresh on the dashboard, membership, or offering screens. The app also refreshes visible member queries on foregrounding. Payments, booking management, workouts, and Scan to Learn are marked Coming Soon.
+
+The QR membership card displays the opaque code rendered by Laravel and the member's own visit history. The last card remains in process memory for up to 15 minutes after network loss. It never verifies entry. Staff scan the code in the admin dashboard, where Laravel checks account and entitlement eligibility and records the visit. Full-screen presentation raises Android app-window brightness and restores it on close or backgrounding.
 
 Membership shows current validity, term and pass history, official rates, approved discount categories, and published offerings. Choose a server-quoted price to create a purchase request. Where Laravel allows renewal, choose the request type as well. An expired membership can still be renewed when eligible. Created requests appear in the membership request list and await payment. Payment confirmation and membership activation remain admin actions. The mobile payment submission interface is scheduled for Phase 06F.3.
 

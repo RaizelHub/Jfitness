@@ -11,6 +11,7 @@ use App\Services\RecordPayment;
 use App\Services\RequestOffering;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -58,6 +59,12 @@ it('authorizes a confirmed active membership and leaves the entitlement snapshot
     $this->postJson(route('admin.check-in.store'), entryInput($qr))
         ->assertOk()->assertJsonPath('decision', 'granted')->assertJsonPath('visitCount', 1)
         ->assertJsonPath('term.status', 'active')->assertJsonPath('term.service_type', 'membership');
+    $token = $user->createToken('Synthetic Android', ['mobile:member'], now()->addDay())->plainTextToken;
+    Auth::forgetGuards();
+    Auth::shouldUse('web');
+    $response = $this->withToken($token)->getJson('/api/v1/visits');
+    $response
+        ->assertOk()->assertJsonPath('data.0.business_date', now('Asia/Manila')->toDateString());
     $this->assertDatabaseHas('gym_visits', ['member_id' => $user->member->id, 'membership_term_id' => $term->id, 'admin_id' => $admin->id, 'method' => 'qr']);
     $this->assertDatabaseHas('entry_attempts', ['member_id' => $user->member->id, 'decision' => 'granted', 'reason' => 'authorized']);
     expect($term->fresh()->snapshot)->toBe($snapshot);

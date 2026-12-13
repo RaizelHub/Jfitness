@@ -207,7 +207,10 @@ it('serves only an authenticated scannable QR image without returning the identi
     $otherToken = mobileMemberToken($other);
     $this->getJson('/api/v1/qr-card/image', mobileHeaders())->assertUnauthorized();
     $this->getJson('/api/v1/qr-card', mobileHeaders($token))->assertOk()->assertJsonPath('data.image_path', '/api/v1/qr-card/image')
-        ->assertJsonMissingPath('data.payload')->assertJsonMissingPath('data.digest')->assertJsonPath('data.membership', null);
+        ->assertJsonPath('data.profile.number', $member->member->number)->assertJsonMissingPath('data.payload')->assertJsonMissingPath('data.digest')->assertJsonPath('data.membership', null);
+    $this->getJson('/api/v1/visits', mobileHeaders())->assertUnauthorized();
+    $this->getJson('/api/v1/visits', mobileHeaders($token))->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/visits/recent', mobileHeaders($token))->assertOk()->assertJsonCount(0, 'data.visits');
     $image = $this->get('/api/v1/qr-card/image', mobileHeaders($token))->assertOk()
         ->assertHeader('Content-Type', 'image/svg+xml')->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertSee('<svg', false)->assertDontSee(MemberQrIdentifier::PREFIX);

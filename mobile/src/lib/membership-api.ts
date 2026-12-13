@@ -110,7 +110,11 @@ export function useMemberPage<T>(path: Path, page: number) {
     return useMemberData(address, (bearer) => requestPage<T>(address, bearer));
 }
 
-function useMemberData<T>(path: Path, run: (bearer: string) => Promise<T>) {
+export function useMemberData<T>(
+    path: Path,
+    run: (bearer: string) => Promise<T>,
+    gcTime?: number,
+) {
     const number = useSession((state) =>
         state.session.status === 'member'
             ? state.session.profile.number
@@ -122,6 +126,7 @@ function useMemberData<T>(path: Path, run: (bearer: string) => Promise<T>) {
         enabled: Boolean(number),
         refetchOnWindowFocus: 'always',
         retry: false,
+        gcTime,
     });
 }
 

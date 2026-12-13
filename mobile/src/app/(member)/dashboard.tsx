@@ -18,7 +18,7 @@ import { useSession } from '@/stores/session';
 import colors from '@/theme/colors.json';
 
 const shortcuts = [
-    { id: 'qr', icon: 'qr', label: 'QR membership card' },
+    { id: 'qr', icon: 'qr', label: 'QR membership card', href: '/qr-card' },
     { id: 'payments', icon: 'payment', label: 'Payments' },
     { id: 'bookings', icon: 'calendar', label: 'Bookings' },
     { id: 'workouts', icon: 'workout', label: 'Workouts' },
@@ -66,10 +66,14 @@ export default function MemberDashboard() {
                     {shortcuts.map(({ id, icon, label }) => (
                         <Link
                             key={id}
-                            href={{
-                                pathname: '/coming-soon/[feature]',
-                                params: { feature: id },
-                            }}
+                            href={
+                                id === 'qr'
+                                    ? { pathname: '/qr-card' }
+                                    : {
+                                          pathname: '/coming-soon/[feature]',
+                                          params: { feature: id },
+                                      }
+                            }
                             asChild
                         >
                             <Pressable

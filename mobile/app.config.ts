@@ -36,6 +36,7 @@ const config: ExpoConfig = {
     android: {
         package: 'com.jfitnessgym.mobile',
         versionCode: 1,
+        permissions: ['CAMERA'],
         intentFilters: recoveryHost
             ? [
                   {

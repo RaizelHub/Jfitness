@@ -48,6 +48,8 @@ Route::prefix('v1')->name('api.v1.')->middleware(MobileTransport::class)->group(
 
         Route::get('qr-card', [QrCardController::class, 'show'])->name('qr-card.show');
         Route::get('qr-card/image', [QrCardController::class, 'image'])->name('qr-card.image');
+        Route::get('visits', [QrCardController::class, 'visits'])->name('visits.index');
+        Route::get('visits/recent', [QrCardController::class, 'recentVisits'])->name('visits.recent');
 
         Route::controller(PaymentController::class)->group(function (): void {
             Route::get('payment-methods', 'methods')->name('payment-methods');
