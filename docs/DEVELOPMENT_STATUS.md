@@ -10,6 +10,7 @@ Updated 2026-12-13. This checkpoint records implemented work and checks actually
 | 06F.3 | Implemented; backend verification blocked | Mobile payment submission, payment history, receipt view, and PDF share are implemented. Node test runner (2 suites, 4 tests), TypeScript, ESLint, dependency compatibility check, and Android JS export pass. Laravel tests could not start because `vendor/autoload.php` is absent. Commit: `c7c102d`. |
 | 06F.4 | Implemented; backend verification blocked | Mobile schedule, reservations, booking history/cancellation, attendance, and prepaid balances use existing versioned API routes. Laravel regression tests cannot bootstrap because `vendor/autoload.php` is absent. Commit: `2f10f59`. |
 | 06F.5 | Partially verified; blocked | TypeScript, ESLint, 4 mobile unit tests, Expo dependency check, Android JS bundle export, and `git diff --check` pass. Expo Doctor could not be fetched from npm due unavailable registry DNS/network. Laravel feature tests could not start because `vendor/autoload.php` is absent. No standalone APK build, live Supabase test, or physical Android QR scan was performed. |
+| Official Rates Seeder | Implemented; DB test requires `jfitness_test_*` | Added `JFitnessRatesSeeder` (6 official rates in PHP centavos, idempotent, conflict-safe) registered in `DatabaseSeeder` and `tests/Feature/Membership/JFitnessRatesSeederTest.php`. Pest execution blocked without a local `jfitness_test_<12 hex>` PostgreSQL database. |
 
 ## Data and security
 
