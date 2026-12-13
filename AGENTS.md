@@ -6,6 +6,7 @@
 - Keep the Android member app in `mobile/` with its own lockfile and Expo tooling. Build it against the versioned Laravel API. Store member and verification tokens only in SecureStore and use the [mobile setup and checks](mobile/README.md).
 - Use Laravel's membership dates, balances and price quotes in the Android dashboard and membership screens. Keep expired members eligible to sign in and review their options. Purchase and renewal requests await payment confirmation by gym staff.
 - Use the existing opaque QR credential on the member card. Clear private query data on logout and account changes. Cached cards are presentation only. Laravel revalidates member, QR, entitlement and duplicate-visit rules at every admin check-in.
+- Mobile payment uploads use the existing private evidence disk. The client displays server quotes and payment states; only gym staff confirm payments and activate memberships. Reservations do not grant entry or deduct credits; only staff-recorded attendance may consume one eligible credit once.
 - Follow `docs/ROADMAP.md` and `docs/REQUIREMENTS.md` for phase boundaries. Keep routes role-scoped and protect record access with policies.
 - Store timestamps in UTC and use `Asia/Manila` for business dates. Use exact arithmetic and transactional writes for financial features.
 - Use synthetic development records. Keep credentials, production data and verification codes out of Git and artifacts. Keep private evidence outside the public web root.

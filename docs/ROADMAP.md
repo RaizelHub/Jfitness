@@ -19,6 +19,9 @@
 | 06E   | Android Registration, Sign-in, and Email Verification |
 | 06F.1 | Android Member Dashboard and Membership Management    |
 | 06F.2 | Mobile QR Membership Card and Admin Check-in          |
+| 06F.3 | Mobile Payments and Digital Receipts                  |
+| 06F.4 | Mobile Bookings and Attendance                        |
+| 06F.5 | Mobile Core Workflow Integration Testing              |
 | 07    | Daily Sales Reporting                                 |
 | 08    | Equipment Management and Scan to Learn                |
 | 09    | Equipment Issue Reporting and Maintenance             |

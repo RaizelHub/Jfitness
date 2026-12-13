@@ -103,9 +103,15 @@ Dashboard and membership term summaries return `remaining_days` as the remaining
 
 `price_option` is `base`, `rate:<id>`, or `promotion:<id>` from the offering response. Set `purpose` to `renewal` only when eligible. Refresh the quote when the server rejects a stale price. Payment confirmation and attendance remain web-admin actions. A reservation holds a qualifying credit and does not authorize gym entry. The server deducts that credit only after valid attendance and exactly once.
 
+The Android training screens display upcoming sessions and remaining spots, member-owned bookings, cancellation eligibility, staff-recorded attendance, and prepaid balances. The client submits reservations and cancellations through the routes above. It does not display coach information. A reserved booking never grants entry; the admin scanner and attendance action remain separate.
+
 ## Payment evidence
 
 Send `POST /purchases/{purchase}/payments` as `multipart/form-data` with `payment_method_id`, `reference` when required, and `evidence` when required. For a method without proof, use JSON or multipart with the applicable fields. Reference values can contain up to 100 characters using letters, digits, spaces, underscores, periods, slashes or hyphens. Start with a letter or digit. The Laravel upload rules accept JPEG, PNG and WebP images up to 5 MiB and 6000 × 6000 pixels. The web server, PHP and any proxy must allow the multipart overhead above 5 MiB. The response includes an evidence flag. Files stay in the private evidence disk.
+
+The Android purchase flow starts from the offering's server quote and submits a purchase or renewal request before opening payment submission. It lists active non-cash payment methods and previews proof before upload. Submitted payments remain pending until staff review; confirmed or rejected status and any rejection reason come from the payment resource. A rejected payment can be resubmitted when the request remains payable. The client does not calculate totals or confirm payments.
+
+Receipt endpoints return the saved receipt snapshot to its owner. The Android receipt screen creates a PDF from those returned values and opens the native share sheet so the member can save or share a copy. The API receipt remains the authoritative record.
 
 ```powershell
 curl.exe -X POST "$api/purchases/123/payments" -H "Authorization: Bearer $token" -H "Accept: application/json" -F "payment_method_id=2" -F "reference=DEMO123" -F "evidence=@synthetic-proof.png"

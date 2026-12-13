@@ -8,7 +8,7 @@ Updated 2026-12-13. This checkpoint records implemented work and checks actually
 | 06F.1 | Existing implementation present | Member dashboard and server-backed membership screens are present. Prior phase checkpoint: `c11b31b`. |
 | 06F.2 | Existing implementation present | QR card, visit history, and admin check-in integration are present. Prior phase checkpoint: `849c76a`. |
 | 06F.3 | Implemented; backend verification blocked | Mobile payment submission, payment history, receipt view, and PDF share are implemented. Node test runner (2 suites, 4 tests), TypeScript, ESLint, dependency compatibility check, and Android JS export pass. Laravel tests could not start because `vendor/autoload.php` is absent. |
-| 06F.4 | Pending | |
+| 06F.4 | Implemented; backend verification blocked | Mobile schedule, reservations, booking history/cancellation, attendance, and prepaid balances use existing versioned API routes. Laravel regression tests cannot bootstrap because `vendor/autoload.php` is absent. |
 | 06F.5 | Pending | |
 
 ## Data and security

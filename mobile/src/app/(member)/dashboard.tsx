@@ -69,16 +69,25 @@ export default function MemberDashboard() {
                             href={
                                 id === 'qr'
                                     ? { pathname: '/qr-card' }
-                                    : {
-                                          pathname: '/coming-soon/[feature]',
-                                          params: { feature: id },
-                                      }
+                                    : id === 'payments'
+                                      ? '/payments/index'
+                                      : id === 'bookings'
+                                        ? '/training/index'
+                                        : {
+                                              pathname: '/coming-soon/[feature]',
+                                              params: { feature: id },
+                                          }
                             }
                             asChild
                         >
                             <Pressable
                                 accessibilityRole="link"
-                                accessibilityLabel={label + ', coming soon'}
+                                accessibilityLabel={
+                                    label +
+                                    (id === 'payments' || id === 'bookings'
+                                        ? ''
+                                        : ', coming soon')
+                                }
                                 className="border-line min-h-16 w-[48%] flex-row items-center gap-2 rounded border px-3 py-2 active:opacity-70"
                             >
                                 <Icon
@@ -90,9 +99,11 @@ export default function MemberDashboard() {
                                     <Text className="text-ink text-sm font-semibold">
                                         {label}
                                     </Text>
-                                    <Text className="text-xs text-muted">
-                                        Coming Soon
-                                    </Text>
+                                    {id !== 'payments' && id !== 'bookings' && (
+                                        <Text className="text-xs text-muted">
+                                            Coming Soon
+                                        </Text>
+                                    )}
                                 </View>
                             </Pressable>
                         </Link>
@@ -139,6 +150,9 @@ export default function MemberDashboard() {
                             )}
                     </Section>
                     <Section title="Upcoming bookings">
+                        <Link href="/training/bookings" asChild>
+                            <ActionButton label="View bookings and attendance" variant="outline" />
+                        </Link>
                         {summary.data.upcoming_bookings.map((booking) => (
                             <Detail
                                 key={booking.id}
