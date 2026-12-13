@@ -11,7 +11,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(JFitnessRatesSeeder::class);
+        $this->call([
+            JFitnessRatesSeeder::class,
+            PaymentMethodSeeder::class,
+        ]);
         // DevelopmentAccountSeeder must be run explicitly.
     }
 }
