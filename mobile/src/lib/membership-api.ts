@@ -69,7 +69,9 @@ export type Rates = {
 
 type Path = `/${string}`;
 
-async function withMember<T>(run: (bearer: string) => Promise<T>): Promise<T> {
+export async function withMember<T>(
+    run: (bearer: string) => Promise<T>,
+): Promise<T> {
     const session = useSession.getState().session;
     if (session.status !== 'member')
         throw new ApiError(401, 'unauthenticated', 'Sign in to continue.');
@@ -106,7 +108,8 @@ export function useMemberQuery<T>(path: Path) {
 }
 
 export function useMemberPage<T>(path: Path, page: number) {
-    const address = `${path}?per_page=10&page=${page}` as const;
+    const separator = path.includes('?') ? '&' : '?';
+    const address = `${path}${separator}per_page=10&page=${page}` as const;
     return useMemberData(address, (bearer) => requestPage<T>(address, bearer));
 }
 

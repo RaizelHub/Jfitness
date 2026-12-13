@@ -74,11 +74,19 @@ function OfferingDetails({ id }: { id: number }) {
                     />
                     <Text className="text-muted">
                         Request #{request.id} is awaiting payment. Gym staff
-                        confirm payments before activating memberships. In-app
-                        payments are coming in a later update.
+                        verify submissions before activating memberships.
                     </Text>
-                    <Link href="/membership" replace asChild>
-                        <ActionButton label="View membership requests" />
+                    <Link
+                        href={{
+                            pathname: '/payments/submit/[purchaseId]',
+                            params: { purchaseId: String(request.id) },
+                        }}
+                        asChild
+                    >
+                        <ActionButton label="Submit payment" />
+                    </Link>
+                    <Link href="/membership" asChild>
+                        <ActionButton label="View membership requests" variant="outline" />
                     </Link>
                 </Section>
             ) : (

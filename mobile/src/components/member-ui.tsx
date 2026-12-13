@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import type { PropsWithChildren, ReactNode } from 'react';
 import {
     Pressable,
@@ -46,6 +46,7 @@ export const statusLabel: Record<string, string> = {
     upcoming: 'Starts soon',
     pending_payment: 'Awaiting payment',
     pending: 'Pending review',
+    reserved: 'Reserved',
     confirmed: 'Confirmed',
     paid: 'Paid',
     rejected: 'Rejected',
@@ -70,7 +71,7 @@ export function MemberScreen({
     children,
 }: PropsWithChildren<{
     title: string;
-    back?: '/dashboard' | '/membership';
+    back?: Href;
     refreshing?: boolean;
     onRefresh?: () => void;
 }>) {

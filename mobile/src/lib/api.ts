@@ -6,9 +6,11 @@ type ErrorBody = {
 
 type RequestOptions = {
     method?: 'GET' | 'POST';
-    body?: object;
+    body?: object | FormData;
     bearer?: string;
 };
+
+const requestTimeoutMs = 30_000;
 
 export class ApiError extends Error {
     constructor(
@@ -61,7 +63,11 @@ async function request<T>(
 > {
     const url = baseUrl() + path;
     const headers = new Headers({ Accept: accept });
-    if (options.body !== undefined) {
+    const multipartBody =
+        typeof FormData !== 'undefined' && options.body instanceof FormData
+            ? options.body
+            : undefined;
+    if (options.body !== undefined && !multipartBody) {
         headers.set('Content-Type', 'application/json');
     }
     if (options.bearer) {
@@ -69,15 +75,16 @@ async function request<T>(
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10_000);
+    const timer = setTimeout(() => controller.abort(), requestTimeoutMs);
     try {
         const response = await fetch(url, {
             method: options.method ?? 'GET',
             headers,
             body:
-                options.body === undefined
+                multipartBody ??
+                (options.body === undefined
                     ? undefined
-                    : JSON.stringify(options.body),
+                    : JSON.stringify(options.body)),
             signal: controller.signal,
         });
 
@@ -138,6 +145,14 @@ async function request<T>(
             throw error;
         }
 
+        if (controller.signal.aborted) {
+            throw new ApiError(
+                0,
+                'request_timeout',
+                'JFitness is taking too long to respond. Check the server connection and try again.',
+            );
+        }
+
         throw new ApiError(
             0,
             'network_error',
@@ -153,6 +168,22 @@ export async function requestJson<T>(
     options?: RequestOptions,
 ) {
     return (await request<T>(path, options))?.data;
+}
+
+export async function requestMultipart<T>(
+    path: `/${string}`,
+    bearer: string,
+    body: FormData,
+) {
+    const response = await request<T>(path, { method: 'POST', bearer, body });
+    if (!response) {
+        throw new ApiError(
+            200,
+            'invalid_response',
+            'JFitness returned an unexpected response.',
+        );
+    }
+    return response.data;
 }
 
 export async function requestPage<T>(path: `/${string}`, bearer: string) {

@@ -65,6 +65,7 @@ const config: ExpoConfig = {
     plugins: [
         'expo-router',
         'expo-secure-store',
+        'expo-sharing',
         ['expo-camera', { recordAudioAndroid: false }],
         [
             'expo-splash-screen',

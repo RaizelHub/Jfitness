@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { ActionButton } from '@/components/action-button';
 import { Icon } from '@/components/icon';
 import {
     dateLabel,
@@ -51,6 +52,9 @@ export default function MembershipScreen() {
                 void Promise.all(queries.map((query) => query.refetch()))
             }
         >
+            <Link href="/payments/index" asChild>
+                <ActionButton label="Payment history and receipts" variant="outline" />
+            </Link>
             <QueryBody query={membership}>
                 {(data) => (
                     <>
@@ -129,17 +133,22 @@ export default function MembershipScreen() {
                     {(data) => (
                         <>
                             {data.items.map((request) => (
-                                <Detail
-                                    key={request.id}
-                                    label={
-                                        request.offering_name ?? 'Gym offering'
-                                    }
-                                    value={
-                                        requestStatus(request) +
-                                        ' · ' +
-                                        pesos(request.total_cents)
-                                    }
-                                />
+                                <View key={request.id} className="gap-2 border-b border-line pb-3">
+                                    <Detail
+                                        label={request.offering_name ?? 'Gym offering'}
+                                        value={requestStatus(request) + ' · ' + pesos(request.total_cents)}
+                                    />
+                                    {request.status === 'pending_payment' && request.latest_payment_status !== 'pending' && (
+                                        <Link
+                                            href={{ pathname: '/payments/submit/[purchaseId]', params: { purchaseId: String(request.id) } }}
+                                            asChild
+                                        >
+                                            <Pressable className="min-h-12 justify-center">
+                                                <Text className="text-orange font-semibold">Submit or resubmit payment</Text>
+                                            </Pressable>
+                                        </Link>
+                                    )}
+                                </View>
                             ))}
                             {!data.items.length && (
                                 <Text className="text-muted">
